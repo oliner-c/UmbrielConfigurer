@@ -1,0 +1,6 @@
+{
+  "name": "UmbrielConfigurer",
+  "description": "Visual UmbrielWM configuration editor with real-time preview, Git version control, and instant Vercel deployment support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

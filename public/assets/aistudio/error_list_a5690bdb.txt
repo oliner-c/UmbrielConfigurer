@@ -1,0 +1,10 @@
+12月 23 16:39:20 cachyos-x8664 umbriel[937]: 16:39:20.803 [WRN] [config] /home/oliner/.config/umbriel/config.toml:120:1: ignoring keybind 'Mod+R' (unknown action 'window-cycle-width')
+12月 23 16:39:20 cachyos-x8664 umbriel[937]: 16:39:20.804 [WRN] [config] /home/oliner/.config/umbriel/config.toml:123:1: ignoring keybind 'Mod+P' (unknown action 'window-toggle-pin')
+12月 23 16:39:20 cachyos-x8664 umbriel[937]: 16:39:20.804 [WRN] [config] /home/oliner/.config/umbriel/config.toml:139:1: ignoring keybind 'Print' (unknown action 'screenshot-output')
+12月 23 16:39:20 cachyos-x8664 umbriel[937]: 16:39:20.804 [WRN] [config] /home/oliner/.config/umbriel/config.toml:140:1: ignoring keybind 'Mod+Print' (unknown action 'screenshot-region')
+12月 23 16:39:20 cachyos-x8664 umbriel[937]: 16:39:20.804 [WRN] [config] /home/oliner/.config/umbriel/config.toml:154:25: ignoring window_rule[0].default_floating_size (expected table)
+12月 23 16:39:20 cachyos-x8664 umbriel[937]: 16:39:20.804 [WRN] [config] /home/oliner/.config/umbriel/config.toml:158:25: ignoring window_rule[1].default_floating_size (expected table)
+12月 23 16:39:20 cachyos-x8664 umbriel[937]: 16:39:20.804 [INF] [server] config reloaded (sections: none; effects: none)
+12月 23 16:39:39 cachyos-x8664 umbriel[2077]: Errors from xkbcomp are not fatal to the X server
+12月 23 16:39:50 cachyos-x8664 umbriel[937]: 16:39:50.309 [INF] [server] launch requested for 'noctalia msg panel-toggle launcher' (pid 2098, unit app-umbriel-937-11.scope) on WAYLAND_DISPLAY=wayland-0
+12月 23 16:40:43 cachyos-x8664 umbriel[2297]: Errors from xkbcomp are not fatal to the X server

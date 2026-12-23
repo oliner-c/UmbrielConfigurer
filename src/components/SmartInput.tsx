@@ -27,7 +27,7 @@ interface SmartInputProps {
   compact?: boolean;
   /**
    * When true, clearing the input to "" immediately invokes onCommit("").
-   * When false (for required Sway/Waybar directives or numeric fields that fall back on empty),
+   * When false (for required Umbriel/Waybar directives or numeric fields that fall back on empty),
    * the input visually stays "" showing ONLY the placeholder hint until the user types or clicks Auto.
    */
   allowEmpty?: boolean;
@@ -202,7 +202,7 @@ export const SmartInput: React.FC<SmartInputProps> = ({
             type === 'number' && hasOptions
               ? '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
               : ''
-          } placeholder:text-slate-500`}
+          } placeholder:text-on-muted/75`}
         />
 
         {hasOptions && (
@@ -222,7 +222,7 @@ export const SmartInput: React.FC<SmartInputProps> = ({
                 inputRef.current?.focus();
               }
             }}
-            className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[32px] min-h-[32px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1 rounded text-slate-400 hover:text-sky-300 hover:bg-slate-800/70 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+            className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[32px] min-h-[32px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1 rounded text-on-muted hover:text-sky-300 hover:bg-slate-800/70 disabled:opacity-40 disabled:pointer-events-none transition-colors"
           >
             <ChevronDown
               className={`w-3.5 h-3.5 transition-transform ${menuOpen ? 'rotate-180 text-sky-300' : ''}`}
@@ -235,7 +235,7 @@ export const SmartInput: React.FC<SmartInputProps> = ({
           <ul
             id={listboxId}
             role="listbox"
-            className={`absolute left-0 min-w-full w-max max-w-[calc(100vw-3rem)] sm:max-w-[320px] z-50 max-h-56 overflow-y-auto rounded-lg border border-slate-700 bg-[#0B101B] shadow-2xl py-1 ${
+            className={`absolute left-0 min-w-full w-max max-w-[calc(100vw-3rem)] sm:max-w-[320px] z-50 max-h-56 overflow-y-auto rounded-lg border border-outline-strong bg-[#0B101B] shadow-2xl py-1 ${
               openUpward ? 'bottom-full mb-1' : 'top-full mt-1'
             }`}
           >
@@ -268,7 +268,7 @@ export const SmartInput: React.FC<SmartInputProps> = ({
                     {opt.value === '' ? tr(lang, '(пусто)', '(empty)') : opt.value}
                   </span>
                   {displayLabel && (
-                    <span className="text-[11px] text-slate-400 truncate">
+                    <span className="text-[11px] text-on-muted truncate">
                       {displayLabel}
                     </span>
                   )}
@@ -285,7 +285,7 @@ export const SmartInput: React.FC<SmartInputProps> = ({
         onClick={handleAuto}
         title={resolvedTitle}
         aria-label={resolvedTitle}
-        className={`inline-flex items-center justify-center gap-1 rounded-lg border border-slate-800 bg-[#090D14] text-sky-300 hover:bg-slate-800 hover:border-sky-400/50 disabled:opacity-40 disabled:pointer-events-none transition-colors shrink-0 min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 ${
+        className={`inline-flex items-center justify-center gap-1 rounded-lg border border-outline bg-container text-sky-300 hover:bg-slate-800 hover:border-sky-400/50 disabled:opacity-40 disabled:pointer-events-none transition-colors shrink-0 min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 ${
           compact ? 'px-2.5 sm:px-2 py-2' : 'px-2.5 py-2 text-[11px] font-medium'
         }`}
       >

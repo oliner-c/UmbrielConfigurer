@@ -37,6 +37,10 @@ export const PRESET_LOCALE_EN: Record<string, { name: string; description: strin
     name: 'MacOS · Light',
     description: 'Clean light #F5F5F7, subtle #D1D1D6 borders & #007AFF accent',
   },
+  'macos-forest': {
+    name: 'MacOS Forest',
+    description: 'Misty forest sage palette #141C16 / #94AE9B, 14px smooth corners & Forest wallpaper',
+  },
 };
 
 export const TEMPLATE_LOCALE_EN: Record<string, { name: string; subtitle: string }> = {
@@ -79,6 +83,10 @@ export const TEMPLATE_LOCALE_EN: Record<string, { name: string; subtitle: string
   'macos-light': {
     name: 'MacOS · Light',
     subtitle: 'Clean light #F5F5F7, #007AFF, Inter, foot + fuzzel + mako',
+  },
+  'macos-forest': {
+    name: 'MacOS Forest',
+    subtitle: 'Sage macOS rice with misty forest wallpaper, Noctalia Shell, blurred dock & 14px smooth corners',
   },
 };
 

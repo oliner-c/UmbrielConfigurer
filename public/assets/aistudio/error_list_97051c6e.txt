@@ -1,0 +1,22 @@
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:11:19: ignoring layout.client_maximize (expected "column" or "edges")
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:17:16: unknown key appearance.corner_shape
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:37:14: unknown key colors.overview.background
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:38:10: unknown key colors.overview.accent
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:55:9: unknown key animation.windows_move.style
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:60:9: unknown key animation.windows_resize.style
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:70:9: unknown key animation.overview.style
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:71:9: unknown key animation.overview.scale
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:76:12: ignoring output.eDP-1.position (expected [x, y] integers)
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:87:10: unknown key input.layout
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:88:11: unknown key input.variant
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:89:11: unknown key input.options
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:90:16: unknown key input.track_layout
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:99:7: unknown key input.device[0].dwt
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:125:1: ignoring keybind 'Mod+R' (unknown action 'window-cycle-width')
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:128:1: ignoring keybind 'Mod+P' (unknown action 'window-toggle-pin')
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:144:1: ignoring keybind 'Print' (unknown action 'screenshot-output')
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:145:1: ignoring keybind 'Mod+Print' (unknown action 'screenshot-region')
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:159:16: unknown key window_rule[0].default_size
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.261 [WRN] [config] /home/oliner/.config/umbriel/config.toml:163:16: unknown key window_rule[1].default_size
+12月 23 13:18:54 cachyos-x8664 umbriel[943]: 13:18:54.267 [INF] [server] config reloaded (sections: layout; effects: workspace layout)
+12月 23 13:19:34 cachyos-x8664 umbriel[5523]: Errors from xkbcomp are not fatal to the X server

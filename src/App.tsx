@@ -1,20 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Code2,
-  GitBranch,
   Layers,
   Monitor,
-  MoreHorizontal,
   PackageCheck,
   Sliders,
-  X,
 } from 'lucide-react';
 import { TopBar, WorkspaceTab } from './components/TopBar';
 import { BuilderSection, SidebarNav } from './components/SidebarNav';
 import { VisualConfigurator } from './components/VisualConfigurator';
 import { CodeEditorPane } from './components/CodeEditorPane';
 import { LivePreview } from './components/LivePreview';
-import { GitPanel } from './components/GitPanel';
 import { TemplatesView } from './components/TemplatesView';
 import { ExportModal } from './components/ExportModal';
 import { EcosystemPanel } from './components/EcosystemPanel';
@@ -42,6 +38,7 @@ import {
   ConfigTemplate,
 } from './umbriel/presets';
 import {
+  migrateLegacyUmbrielConfig,
   parseUmbrielConfig,
   serializeUmbrielConfig,
   validateUmbrielConfig,
@@ -62,13 +59,7 @@ import {
   ConfigBundle,
   ConfigFileId,
   GitRepoState,
-  commitChanges,
-  computeBundleDiff,
-  createBranch,
   createInitialRepo,
-  getHeadCommit,
-  rollbackToCommit,
-  switchBranch,
 } from './git/gitEngine';
 import {
   createDefaultGreeterModel,
@@ -90,6 +81,7 @@ import {
 } from './noctalia/types';
 
 import { AppLang, tr } from './i18n/translations';
+import { applyShellThemeToDocument, resolveShellTheme } from './theme/shellThemes';
 
 const STORAGE_KEY_REPO = 'umbrielconfigurer_git_repo_v1';
 const STORAGE_KEY_FILES = 'umbrielconfigurer_working_files_v1';
@@ -150,6 +142,7 @@ function loadInitialState(): { files: ConfigBundle; repo: GitRepoState } {
       const repo = JSON.parse(savedRepoRaw) as GitRepoState;
       if (rawFiles['umbriel/config.toml'] && repo.currentBranch && repo.commits) {
         const files = withEcosystemDefaults(rawFiles, fallbackFiles);
+        files['umbriel/config.toml'] = migrateLegacyUmbrielConfig(files['umbriel/config.toml']);
         return { files, repo };
       }
     }
@@ -165,15 +158,15 @@ function loadInitialState(): { files: ConfigBundle; repo: GitRepoState } {
 export default function App() {
   const [initial] = useState(() => loadInitialState());
   const [files, setFiles] = useState<ConfigBundle>(initial.files);
-  const [repo, setRepo] = useState<GitRepoState>(initial.repo);
+  const [repo] = useState<GitRepoState>(initial.repo);
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('builder');
   const [activeSection, setActiveSection] = useState<BuilderSection>('appearance');
+  const [animTrigger, setAnimTrigger] = useState<number>(0);
   const [activeCodeFile, setActiveCodeFile] = useState<ConfigFileId>('umbriel/config.toml');
   const [builderSplitCode, setBuilderSplitCode] = useState<boolean>(true);
   const [exportOpen, setExportOpen] = useState<boolean>(false);
   const [mobileShowPreview, setMobileShowPreview] = useState<boolean>(false);
-  const [mobileMoreOpen, setMobileMoreOpen] = useState<boolean>(false);
 
   const [packageListRaw, setPackageListRaw] = useState<string>(() => {
     try {
@@ -310,6 +303,12 @@ export default function App() {
     }
   }, [lang]);
 
+  useEffect(() => {
+    applyShellThemeToDocument(activeThemeId);
+  }, [activeThemeId]);
+
+  const shellTheme = useMemo(() => resolveShellTheme(activeThemeId), [activeThemeId]);
+
   // Granular file slices so editing one config never re-parses unrelated files
   const umbrielConfigRaw = files['umbriel/config.toml'];
   const noctaliaConfigRaw = files['noctalia/config.toml'];
@@ -347,7 +346,10 @@ export default function App() {
   );
 
   // Package analyzer & Unified system ecosystem generation
-  const isMacosThemeActive = activeThemeId === 'macos' || activeThemeId === 'macos-light';
+  const isMacosThemeActive =
+    activeThemeId === 'macos' ||
+    activeThemeId === 'macos-light' ||
+    activeThemeId === 'macos-forest';
   const effectiveAuditThemeId = isMacosThemeActive
     ? activeThemeId
     : inspectMacosPackages
@@ -362,25 +364,39 @@ export default function App() {
     () => getAllConfigurableApps(packageAnalysis),
     [packageAnalysis]
   );
+  const activeNoctaliaPalette = useMemo(
+    () =>
+      NOCTALIA_PALETTE_PRESETS[activeThemeId] ??
+      (noctaliaModel.theme.mode === 'light'
+        ? NOCTALIA_PALETTE_PRESETS['sage-light']
+        : NOCTALIA_PALETTE_PRESETS['umbriel-cobalt']),
+    [activeThemeId, noctaliaModel.theme.mode]
+  );
+
   const systemPalette = useMemo(
-    () => deriveSystemPalette(umbrielModel, waybarModel, ecosystem.colorMode),
-    [umbrielModel, waybarModel, ecosystem.colorMode]
+    () =>
+      deriveSystemPalette(
+        umbrielModel,
+        waybarModel,
+        ecosystem.colorMode,
+        activeNoctaliaPalette
+      ),
+    [umbrielModel, waybarModel, ecosystem.colorMode, activeNoctaliaPalette]
   );
   const ecosystemFiles = useMemo(
-    () => generateUnifiedEcosystemFiles(umbrielModel, waybarModel, ecosystem),
-    [umbrielModel, waybarModel, ecosystem]
+    () =>
+      generateUnifiedEcosystemFiles(
+        umbrielModel,
+        waybarModel,
+        ecosystem,
+        activeNoctaliaPalette
+      ),
+    [umbrielModel, waybarModel, ecosystem, activeNoctaliaPalette]
   );
   const ramReport = useMemo(
     () => computeEstimatedRamReport(umbrielModel, waybarModel, ecosystem),
     [umbrielModel, waybarModel, ecosystem]
   );
-
-  // Git diff vs HEAD
-  const headCommit = useMemo(() => getHeadCommit(repo), [repo]);
-  const workingDiff = useMemo(() => {
-    const baseFiles = headCommit?.files ?? files;
-    return computeBundleDiff(baseFiles, files);
-  }, [headCommit, files]);
 
   // Bidirectional updaters
   const handleUpdateUmbrielModel = useCallback(
@@ -552,31 +568,75 @@ export default function App() {
     }));
     setActiveThemeId(themeId);
 
-    if (themeId === 'macos' || themeId === 'macos-light') {
+    if (themeId === 'macos' || themeId === 'macos-light' || themeId === 'macos-forest') {
       const isLight = themeId === 'macos-light';
-      setEcosystem((prev) => ({
-        ...prev,
-        terminalApp: 'foot',
-        terminalOpacity: 0.93,
-        launcherApp: 'fuzzel',
-        notifyApp: 'mako',
-        uiCornerRadius: 12,
-        uiBorderWidth: 1,
-        launcherLocation: 'center',
-        launcherPrompt: 'Spotlight: ',
-        makoAnchor: 'top-right',
-        makoTimeout: 4000,
-        gtkTheme: isLight ? 'WhiteSur-Light' : 'WhiteSur-Dark',
-        iconTheme: isLight ? 'WhiteSur-light' : 'WhiteSur-dark',
-        cursorTheme: 'WhiteSur-cursors',
-        gtkAnimations: false,
-        swaylockEffectBlur: '',
-        colorMode: isLight ? 'light' : 'dark',
-      }));
+      const isForest = themeId === 'macos-forest';
+      setEcosystem((prev) => {
+        const keepBibata =
+          prev.cursorTheme === 'Bibata-Modern-Ice' ||
+          prev.cursorTheme === 'Bibata-Modern-Classic';
+        return {
+          ...prev,
+          terminalApp: 'foot',
+          terminalOpacity: isForest ? 0.9 : 0.93,
+          launcherApp: 'fuzzel',
+          notifyApp: 'mako',
+          uiCornerRadius: isForest ? 14 : 12,
+          uiBorderWidth: 1,
+          launcherLocation: 'center',
+          launcherPrompt: 'Spotlight: ',
+          makoAnchor: 'top-right',
+          makoTimeout: 4000,
+          gtkTheme: isLight ? 'WhiteSur-Light' : 'WhiteSur-Dark',
+          iconTheme: isLight ? 'WhiteSur-light' : 'WhiteSur-dark',
+          cursorTheme: isForest
+            ? keepBibata
+              ? prev.cursorTheme
+              : 'Bibata-Modern-Ice'
+            : 'WhiteSur-cursors',
+          gtkAnimations: false,
+          swaylockEffectBlur: '',
+          colorMode: isLight ? 'light' : 'dark',
+        };
+      });
+    } else if (nocPreset || umbrielPreset.appearancePatch) {
+      const isSage = themeId === 'sage-dark' || themeId === 'sage-light';
+      setEcosystem((prev) => {
+        const keepBibata =
+          prev.cursorTheme === 'Bibata-Modern-Ice' ||
+          prev.cursorTheme === 'Bibata-Modern-Classic';
+        return {
+          ...prev,
+          ...(umbrielPreset.appearancePatch?.cornerRadius !== undefined
+            ? { uiCornerRadius: Math.min(20, Math.max(4, umbrielPreset.appearancePatch.cornerRadius)) }
+            : {}),
+          ...(umbrielPreset.appearancePatch?.borderWidth !== undefined
+            ? { uiBorderWidth: Math.min(4, Math.max(0, umbrielPreset.appearancePatch.borderWidth)) }
+            : {}),
+          ...(nocPreset
+            ? {
+                colorMode: nocPreset.mode,
+                gtkTheme: nocPreset.mode === 'light' ? 'Adwaita' : 'Adwaita-dark',
+              }
+            : {}),
+          ...(isSage
+            ? {
+                cursorTheme: keepBibata
+                  ? prev.cursorTheme
+                  : themeId === 'sage-light'
+                  ? 'Bibata-Modern-Classic'
+                  : 'Bibata-Modern-Ice',
+              }
+            : {}),
+        };
+      });
     }
   };
 
-  const handleApplyTemplate = (tpl: ConfigTemplate) => {
+  const handleApplyTemplate = (
+    tpl: ConfigTemplate,
+    chosenCursorTheme?: 'Bibata-Modern-Ice' | 'Bibata-Modern-Classic'
+  ) => {
     const isAutoSage = tpl.id === 'sage-auto';
     const prefersDark =
       isAutoSage &&
@@ -663,53 +723,80 @@ export default function App() {
     }));
 
     const parsedNext = parseUmbrielConfig(umbrielConfig);
-    const isMacosTpl = effectiveThemeId === 'macos' || effectiveThemeId === 'macos-light';
+    const isMacosTpl =
+      effectiveThemeId === 'macos' ||
+      effectiveThemeId === 'macos-light' ||
+      effectiveThemeId === 'macos-forest';
     const isMacosLight = effectiveThemeId === 'macos-light';
+    const isMacosForest = effectiveThemeId === 'macos-forest';
     setActiveThemeId(effectiveThemeId);
 
-    setEcosystem((prev) => ({
-      ...prev,
-      terminalApp: isMacosTpl
-        ? 'foot'
-        : parsedNext.general.term.includes('foot')
-        ? 'foot'
-        : parsedNext.general.term.includes('kitty')
-        ? 'kitty'
-        : 'alacritty',
-      launcherApp: isMacosTpl
-        ? 'fuzzel'
-        : parsedNext.general.menu.includes('fuzzel')
-        ? 'fuzzel'
-        : 'wofi',
-      uiCornerRadius: isMacosTpl
-        ? 12
-        : Math.min(20, Math.max(4, parsedNext.appearance.cornerRadius)),
-      colorMode: isMacosTpl
-        ? isMacosLight
+    const isSageTpl =
+      effectiveThemeId === 'sage-dark' || effectiveThemeId === 'sage-light';
+
+    setEcosystem((prev) => {
+      const keepBibata =
+        prev.cursorTheme === 'Bibata-Modern-Ice' ||
+        prev.cursorTheme === 'Bibata-Modern-Classic';
+      const resolvedBibataCursor =
+        chosenCursorTheme ??
+        (keepBibata
+          ? prev.cursorTheme
+          : effectiveThemeId === 'sage-light'
+          ? 'Bibata-Modern-Classic'
+          : 'Bibata-Modern-Ice');
+
+      return {
+        ...prev,
+        terminalApp: isMacosTpl
+          ? 'foot'
+          : parsedNext.general.term.includes('foot')
+          ? 'foot'
+          : parsedNext.general.term.includes('kitty')
+          ? 'kitty'
+          : 'alacritty',
+        launcherApp: isMacosTpl
+          ? 'fuzzel'
+          : parsedNext.general.menu.includes('fuzzel')
+          ? 'fuzzel'
+          : 'wofi',
+        uiCornerRadius: isMacosTpl
+          ? isMacosForest
+            ? 14
+            : 12
+          : Math.min(20, Math.max(4, parsedNext.appearance.cornerRadius)),
+        colorMode: isMacosTpl
+          ? isMacosLight
+            ? 'light'
+            : 'dark'
+          : tpl.id === 'sage-light'
           ? 'light'
-          : 'dark'
-        : tpl.id === 'sage-light'
-        ? 'light'
-        : tpl.id === 'sage-dark'
-        ? 'dark'
-        : 'auto',
-      ...(isMacosTpl
-        ? {
-            terminalOpacity: 0.93,
-            notifyApp: 'mako' as const,
-            uiBorderWidth: 1,
-            launcherLocation: 'center' as const,
-            launcherPrompt: 'Spotlight: ',
-            makoAnchor: 'top-right' as const,
-            makoTimeout: 4000,
-            gtkTheme: isMacosLight ? 'WhiteSur-Light' : 'WhiteSur-Dark',
-            iconTheme: isMacosLight ? 'WhiteSur-light' : 'WhiteSur-dark',
-            cursorTheme: 'WhiteSur-cursors',
-            gtkAnimations: false,
-            swaylockEffectBlur: '',
-          }
-        : {}),
-    }));
+          : tpl.id === 'sage-dark'
+          ? 'dark'
+          : 'auto',
+        ...(isMacosTpl
+          ? {
+              terminalOpacity: isMacosForest ? 0.9 : 0.93,
+              notifyApp: 'mako' as const,
+              uiBorderWidth: 1,
+              launcherLocation: 'center' as const,
+              launcherPrompt: 'Spotlight: ',
+              makoAnchor: 'top-right' as const,
+              makoTimeout: 4000,
+              gtkTheme: isMacosLight ? 'WhiteSur-Light' : 'WhiteSur-Dark',
+              iconTheme: isMacosLight ? 'WhiteSur-light' : 'WhiteSur-dark',
+              cursorTheme: isMacosForest ? resolvedBibataCursor : 'WhiteSur-cursors',
+              gtkAnimations: false,
+              swaylockEffectBlur: '',
+            }
+          : {}),
+        ...(isSageTpl
+          ? {
+              cursorTheme: resolvedBibataCursor,
+            }
+          : {}),
+      };
+    });
 
     setActiveTab('builder');
   };
@@ -726,31 +813,8 @@ export default function App() {
           ? 'kitty'
           : 'alacritty',
       launcherApp: analysis.recommendedMenu.includes('fuzzel') ? 'fuzzel' : 'wofi',
-      notifyApp: analysis.detected.notifications.includes('swaync') ? 'swaync' : prev.notifyApp,
+      notifyApp: 'mako',
     }));
-  };
-
-  // Git Actions
-  const handleCommit = (message: string) => {
-    const result = commitChanges(repo, files, message);
-    setRepo(result.repo);
-  };
-
-  const handleRollback = (commitHash: string) => {
-    const result = rollbackToCommit(repo, commitHash, 'revert-commit');
-    setRepo(result.repo);
-    setFiles(result.restoredFiles);
-  };
-
-  const handleCreateBranch = (branchName: string) => {
-    const nextRepo = createBranch(repo, branchName);
-    setRepo(nextRepo);
-  };
-
-  const handleSwitchBranch = (branchName: string) => {
-    const result = switchBranch(repo, branchName);
-    setRepo(result.repo);
-    setFiles(result.files);
   };
 
   const handleToggleUltraMode = useCallback(
@@ -788,7 +852,8 @@ export default function App() {
         const nextEcoFiles = generateUnifiedEcosystemFiles(
           result.umbriel,
           result.waybar,
-          result.ecosystem
+          result.ecosystem,
+          activeNoctaliaPalette
         );
         const afterBytes = measureBytes(optimizedBundle, nextEcoFiles);
 
@@ -820,7 +885,7 @@ export default function App() {
         general: {
           ...umbrielModel.general,
           term: 'alacritty',
-          menu: 'wofi --show drun',
+          menu: 'noctalia msg panel-toggle launcher',
         },
         appearance: {
           ...umbrielModel.appearance,
@@ -853,7 +918,6 @@ export default function App() {
   const handleSelectWorkspaceTab = useCallback((tab: WorkspaceTab) => {
     setActiveTab(tab);
     setMobileShowPreview(false);
-    setMobileMoreOpen(false);
   }, []);
 
   const handleOpenExport = useCallback(() => {
@@ -877,88 +941,101 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen lg:h-screen flex flex-col bg-[#0B0F17] text-slate-100 overflow-x-hidden lg:overflow-hidden">
-      <TopBar
-        activeTab={activeTab}
-        onSelectTab={handleSelectWorkspaceTab}
-        onOpenExport={handleOpenExport}
-        lang={lang}
-        onChangeLang={setLang}
-      />
-
-      {/* Tablet (< lg & >= md) Workspace/Preview Switcher */}
-      <div className="hidden md:flex lg:hidden items-center justify-between px-4 py-2 border-b border-slate-800/80 bg-[#0E131E] shrink-0">
-        <span className="text-xs text-slate-400">
-          {mobileShowPreview
-            ? tr(lang, 'Предпросмотр рабочего стола', 'Live Desktop Preview')
-            : tr(lang, 'Рабочая область', 'Workspace')}
-        </span>
-        <button
-          type="button"
-          onClick={() => setMobileShowPreview((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-[#090D14] text-sky-300"
+    <div className="relative min-h-screen lg:h-screen flex flex-col bg-canvas text-on-surface overflow-x-hidden lg:overflow-hidden">
+      {/* Atmospheric blurred wallpaper backdrop when MacOS Forest is active */}
+      {shellTheme.wallpaperBackdrop && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         >
-          <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>
-            {mobileShowPreview
-              ? tr(lang, 'Вернуться к настройкам', 'Back to Editor')
-              : tr(lang, 'Открыть предпросмотр', 'Open Live Preview')}
-          </span>
-        </button>
-      </div>
+          <img
+            src={shellTheme.wallpaperBackdrop}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover scale-110 blur-2xl opacity-30"
+          />
+          <div className="absolute inset-0 bg-canvas/72" />
+        </div>
+      )}
 
-      {/* Main 3-Pane Studio Workspace */}
-      <main className="flex-1 flex flex-col lg:flex-row min-h-0 pb-16 md:pb-0">
-        <SidebarNav
+      <div className="relative z-10 flex flex-col flex-1 min-h-0 lg:p-2 lg:gap-2">
+        <TopBar
           activeTab={activeTab}
-          activeSection={activeSection}
-          onSelectSection={handleSelectSection}
           onSelectTab={handleSelectWorkspaceTab}
-          currentBranch={repo.currentBranch}
-          isDirty={workingDiff.isDirty}
-          totalAdded={workingDiff.totalAdded}
-          totalRemoved={workingDiff.totalRemoved}
-          diagnosticErrors={totalErrorCount}
-          analyzedPackageCount={packageAnalysis.totalPackages}
-          detectedSections={configurableAppSections}
-          hideOnMobile={activeTab !== 'builder' || mobileShowPreview}
+          onOpenExport={handleOpenExport}
           lang={lang}
+          onChangeLang={setLang}
         />
 
-        {/* Center Workspace Pane */}
-        <div
-          className={`${
-            mobileShowPreview ? 'hidden lg:flex' : 'flex'
-          } flex-1 min-w-0 min-h-0 border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-[#0E131E] flex-col`}
-        >
-          {activeTab === 'builder' && (
-            <>
-              <div className="hidden md:flex px-4 py-2 border-b border-slate-800/80 bg-[#0B0F17] items-center justify-between gap-2 shrink-0">
-                <span className="text-xs text-slate-400">
-                  {tr(
-                    lang,
-                    'Режим редактирования: визуальная форма + код',
-                    'Edit mode: visual form + code'
-                  )}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setBuilderSplitCode((v) => !v)}
-                  className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition-colors"
-                >
-                  {builderSplitCode
-                    ? tr(lang, 'Скрыть нижний код', 'Hide bottom code')
-                    : tr(lang, 'Показать код и автодополнение', 'Show code & autocomplete')}
-                </button>
-              </div>
-              <div className="flex-1 min-h-0 flex flex-col">
-                <div
-                  className={
-                    builderSplitCode
-                      ? 'flex-1 md:flex-none md:h-[54%] min-h-[260px] md:border-b md:border-slate-800/80'
-                      : 'flex-1 min-h-0'
-                  }
-                >
+        {/* Tablet (< lg & >= md) Workspace/Preview Switcher */}
+        <div className="hidden md:flex lg:hidden items-center justify-between px-4 py-2 border-b border-outline bg-surface shrink-0">
+          <span className="text-xs text-on-muted">
+            {mobileShowPreview
+              ? tr(lang, 'Предпросмотр рабочего стола', 'Live Desktop Preview')
+              : tr(lang, 'Рабочая область', 'Workspace')}
+          </span>
+          <button
+            type="button"
+            onClick={() => setMobileShowPreview((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-outline-strong bg-container text-primary"
+          >
+            <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>
+              {mobileShowPreview
+                ? tr(lang, 'Вернуться к настройкам', 'Back to Editor')
+                : tr(lang, 'Открыть предпросмотр', 'Open Live Preview')}
+            </span>
+          </button>
+        </div>
+
+        {/* Main 3-Pane Noctalia Floating Workspace */}
+        <main className="flex-1 flex flex-col lg:flex-row lg:gap-2 min-h-0 pb-16 md:pb-0">
+          <SidebarNav
+            activeTab={activeTab}
+            activeSection={activeSection}
+            onSelectSection={handleSelectSection}
+            onSelectTab={handleSelectWorkspaceTab}
+            diagnosticErrors={totalErrorCount}
+            analyzedPackageCount={packageAnalysis.totalPackages}
+            detectedSections={configurableAppSections}
+            hideOnMobile={activeTab !== 'builder' || mobileShowPreview}
+            lang={lang}
+          />
+
+          {/* Center Workspace Pane */}
+          <div
+            className={`${
+              mobileShowPreview ? 'hidden lg:flex' : 'flex'
+            } flex-1 min-w-0 min-h-0 border-b lg:border border-outline bg-surface/92 backdrop-blur-md lg:rounded-2xl overflow-hidden flex-col`}
+          >
+            {activeTab === 'builder' && (
+              <>
+                <div className="hidden md:flex px-4 py-2 border-b border-outline bg-canvas/55 items-center justify-between gap-2 shrink-0">
+                  <span className="text-xs text-on-muted">
+                    {tr(
+                      lang,
+                      'Режим редактирования: визуальная форма + код',
+                      'Edit mode: visual form + code'
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setBuilderSplitCode((v) => !v)}
+                    className="px-2.5 py-1 text-xs font-medium rounded-lg border border-outline-strong bg-container/60 text-on-surface/85 hover:text-on-surface hover:bg-highest transition-colors"
+                  >
+                    {builderSplitCode
+                      ? tr(lang, 'Скрыть нижний код', 'Hide bottom code')
+                      : tr(lang, 'Показать код и автодополнение', 'Show code & autocomplete')}
+                  </button>
+                </div>
+                <div className="flex-1 min-h-0 flex flex-col">
+                  <div
+                    className={
+                      builderSplitCode
+                        ? 'flex-1 md:flex-none md:h-[54%] min-h-[260px] md:border-b md:border-outline'
+                        : 'flex-1 min-h-0'
+                    }
+                  >
                   <VisualConfigurator
                     section={activeSection}
                     umbriel={umbrielModel}
@@ -976,6 +1053,7 @@ export default function App() {
                     onUpdateGreeter={handleUpdateGreeterModel}
                     onUpdateEcosystem={setEcosystem}
                     onApplySyncedTheme={handleApplySyncedTheme}
+                    onTriggerAnimations={() => setAnimTrigger((n) => n + 1)}
                     lang={lang}
                   />
                 </div>
@@ -1010,20 +1088,6 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'git' && (
-            <GitPanel
-              repo={repo}
-              workingFiles={files}
-              workingDiff={workingDiff}
-              waybar={waybarModel}
-              onCommit={handleCommit}
-              onRollback={handleRollback}
-              onCreateBranch={handleCreateBranch}
-              onSwitchBranch={handleSwitchBranch}
-              lang={lang}
-            />
-          )}
-
           {activeTab === 'ecosystem' && (
             <EcosystemPanel
               packageListRaw={packageListRaw}
@@ -1053,6 +1117,10 @@ export default function App() {
                 handleSelectWorkspaceTab('builder');
               }}
               currentUmbrielConfig={files['umbriel/config.toml']}
+              currentCursorTheme={ecosystem.cursorTheme}
+              onChangeCursorTheme={(cursorTheme) =>
+                setEcosystem((prev) => ({ ...prev, cursorTheme }))
+              }
               lang={lang}
             />
           )}
@@ -1062,7 +1130,7 @@ export default function App() {
         <div
           className={`${
             mobileShowPreview ? 'flex' : 'hidden lg:flex'
-          } w-full lg:w-[480px] xl:w-[540px] shrink-0 min-h-[420px] lg:min-h-0 flex-col`}
+          } w-full lg:w-[480px] xl:w-[540px] shrink-0 min-h-[420px] lg:min-h-0 flex-col lg:rounded-2xl lg:border border-outline overflow-hidden bg-surface/92 backdrop-blur-md`}
         >
           <LivePreview
             umbriel={umbrielModel}
@@ -1074,15 +1142,17 @@ export default function App() {
             palette={systemPalette}
             detected={packageAnalysis.detected}
             activeThemeId={activeThemeId}
+            animTrigger={animTrigger}
             lang={lang}
           />
         </div>
       </main>
+      </div>
 
       {/* Smartphone Fixed Bottom Thumb Navigation (< md) */}
       <nav
         aria-label={tr(lang, 'Мобильная навигация', 'Mobile navigation')}
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 pb-safe bg-[#0B0F17]/95 backdrop-blur-md border-t border-slate-800/90 grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 pb-safe bg-surface/95 backdrop-blur-md border-t border-outline grid grid-cols-5 items-center"
       >
         <button
           type="button"
@@ -1118,7 +1188,6 @@ export default function App() {
           type="button"
           onClick={() => {
             setMobileShowPreview(true);
-            setMobileMoreOpen(false);
           }}
           className={`flex flex-col items-center justify-center gap-0.5 h-full transition-colors ${
             mobileShowPreview ? 'text-sky-400' : 'text-slate-400 hover:text-slate-200'
@@ -1147,105 +1216,19 @@ export default function App() {
 
         <button
           type="button"
-          onClick={() => setMobileMoreOpen(true)}
-          aria-expanded={mobileMoreOpen}
+          onClick={() => handleSelectWorkspaceTab('templates')}
           className={`flex flex-col items-center justify-center gap-0.5 h-full transition-colors ${
-            mobileMoreOpen || (!mobileShowPreview && (activeTab === 'git' || activeTab === 'templates'))
+            !mobileShowPreview && activeTab === 'templates'
               ? 'text-sky-400'
               : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          <MoreHorizontal className="w-[18px] h-[18px]" aria-hidden="true" />
+          <Layers className="w-[18px] h-[18px]" aria-hidden="true" />
           <span className="text-[10px] font-medium tracking-tight">
-            {tr(lang, 'Ещё', 'More')}
+            {tr(lang, 'Шаблоны', 'Templates')}
           </span>
         </button>
       </nav>
-
-      {/* Smartphone "More" Action Sheet (Git & Templates + Status) */}
-      {mobileMoreOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={tr(lang, 'Дополнительные разделы', 'Additional views')}
-          className="fixed inset-0 z-50 md:hidden flex flex-col justify-end bg-black/65 backdrop-blur-sm"
-          onClick={() => setMobileMoreOpen(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-[#0E131E] border-t border-slate-800 rounded-t-3xl p-4 pb-6 space-y-3 pb-safe"
-          >
-            <div className="w-10 h-1.5 bg-slate-700 rounded-full mx-auto" />
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-100">
-                {tr(lang, 'Версии, шаблоны и состояние', 'Versions, Templates & Status')}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setMobileMoreOpen(false)}
-                aria-label={tr(lang, 'Закрыть меню', 'Close menu')}
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-100"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2">
-              <button
-                type="button"
-                onClick={() => handleSelectWorkspaceTab('git')}
-                className={`flex items-center justify-between px-4 min-h-[48px] rounded-xl border text-sm font-medium transition-colors ${
-                  activeTab === 'git' && !mobileShowPreview
-                    ? 'bg-sky-500/15 border-sky-400/60 text-sky-300'
-                    : 'bg-[#090D14] border-slate-800 text-slate-200'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <GitBranch className="w-4 h-4 text-sky-400" aria-hidden="true" />
-                  <span>{tr(lang, 'Git-история и ветки', 'Git History & Branches')}</span>
-                </span>
-                <span className="font-mono text-xs text-slate-400 tabular-nums">
-                  {workingDiff.isDirty
-                    ? `+${workingDiff.totalAdded}/-${workingDiff.totalRemoved}`
-                    : repo.currentBranch}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectWorkspaceTab('templates')}
-                className={`flex items-center justify-between px-4 min-h-[48px] rounded-xl border text-sm font-medium transition-colors ${
-                  activeTab === 'templates' && !mobileShowPreview
-                    ? 'bg-sky-500/15 border-sky-400/60 text-sky-300'
-                    : 'bg-[#090D14] border-slate-800 text-slate-200'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Layers className="w-4 h-4 text-sky-400" aria-hidden="true" />
-                  <span>{tr(lang, 'Готовые шаблоны и импорт', 'Templates & Import')}</span>
-                </span>
-                <span className="text-xs text-slate-400">MacOS · Nordic · Sage</span>
-              </button>
-            </div>
-
-            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-              <span>
-                {tr(lang, 'Ветка:', 'Branch:')}{' '}
-                <strong className="font-mono text-slate-200">{repo.currentBranch}</strong>
-              </span>
-              <span
-                className={`font-mono tabular-nums ${
-                  totalErrorCount > 0 ? 'text-rose-400' : 'text-emerald-400'
-                }`}
-              >
-                {totalErrorCount === 0
-                  ? tr(lang, '0 ошибок синтаксиса', '0 syntax errors')
-                  : tr(lang, `${totalErrorCount} ошибок`, `${totalErrorCount} errors`)}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
 
       <ExportModal
         open={exportOpen}

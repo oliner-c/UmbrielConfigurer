@@ -156,19 +156,19 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
   };
 
   const inputClass =
-    'w-full px-3 py-2 text-xs font-mono bg-[#090D14] border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:border-sky-400 transition-colors';
+    'w-full px-3 py-2 text-xs font-mono bg-container border border-outline rounded-lg text-slate-100 focus:outline-none focus:border-sky-400 transition-colors';
   const labelClass = 'block text-xs font-medium text-slate-300 mb-1.5';
 
   return (
-    <div className="flex flex-col h-full bg-[#0E131E]">
+    <div className="flex flex-col h-full bg-surface">
       {/* Header + Sub-tabs */}
-      <div className="px-3.5 sm:px-5 pt-3.5 sm:pt-4 pb-3 border-b border-slate-800/80 space-y-3 shrink-0">
+      <div className="px-3.5 sm:px-5 pt-3.5 sm:pt-4 pb-3 border-b border-outline space-y-3 shrink-0">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-slate-100">
               {tr(lang, 'Пакеты и единая экосистема', 'Packages & Unified Ecosystem')}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-muted mt-0.5">
               {tr(
                 lang,
                 'Анализ установленных пакетов (лишние / недостающие) и настройка терминала, лаунчера, уведомлений, блокировки и GTK в одном стиле с UmbrielWM.',
@@ -199,13 +199,13 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
             className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
               subTab === 'packages'
                 ? 'bg-slate-800 text-sky-300'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                : 'text-on-muted hover:text-slate-200 hover:bg-slate-800/40'
             }`}
           >
             <PackageCheck className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{tr(lang, 'Анализ пакетов', 'Package Audit')}</span>
             {analysis.totalPackages > 0 && (
-              <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+              <span className="font-mono text-[11px] text-on-muted tabular-nums">
                 ({analysis.totalPackages})
               </span>
             )}
@@ -218,7 +218,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
             className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
               subTab === 'unified'
                 ? 'bg-slate-800 text-sky-300'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                : 'text-on-muted hover:text-slate-200 hover:bg-slate-800/40'
             }`}
           >
             <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -236,7 +236,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
             className={`p-4 rounded-xl border space-y-3 transition-colors ${
               ultraMode
                 ? 'border-emerald-400/50 bg-emerald-500/[0.06]'
-                : 'border-slate-800 bg-[#090D14]'
+                : 'border-outline bg-container'
             }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -244,7 +244,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
                   <Zap
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      ultraMode ? 'text-emerald-400' : 'text-slate-400'
+                      ultraMode ? 'text-emerald-400' : 'text-on-muted'
                     }`}
                     aria-hidden="true"
                   />
@@ -256,7 +256,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                     )}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-snug">
+                <p className="text-[11px] text-on-muted leading-snug">
                   {tr(
                     lang,
                     'При включении сжимает все config-файлы (удаляет комментарии и лишние пустые строки), переводит стек на foot, fuzzel и mako, ограничивает scrollback, отключает blur/анимации и замедляет опрос Waybar. Выключение полностью возвращает исходные конфиги.',
@@ -282,7 +282,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                   className={`inline-flex items-center gap-2.5 px-3 min-h-[40px] sm:min-h-[34px] rounded-lg border text-xs font-semibold transition-colors ${
                     ultraMode
                       ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-300'
-                      : 'bg-[#0E131E] border-slate-700 text-slate-300 hover:border-slate-600'
+                      : 'bg-surface border-outline-strong text-slate-300 hover:border-slate-600'
                   }`}
                 >
                   <span
@@ -315,8 +315,8 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
             </div>
 
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-[11px]">
-              <div className="px-2.5 py-1.5 rounded-lg border border-slate-800/80 bg-[#090D14]">
-                <div className="text-slate-400">{tr(lang, 'Итого ~', 'Est. ~')}</div>
+              <div className="px-2.5 py-1.5 rounded-lg border border-outline bg-container">
+                <div className="text-on-muted">{tr(lang, 'Итого ~', 'Est. ~')}</div>
                 <div
                   data-testid="ram-estimate-total"
                   className={`font-mono font-semibold tabular-nums ${
@@ -326,24 +326,24 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                   {ramReport.totalMb} MB
                 </div>
               </div>
-              <div className="px-2.5 py-1.5 rounded-lg border border-slate-800/80 bg-[#090D14]">
-                <div className="text-slate-400">Umbriel</div>
+              <div className="px-2.5 py-1.5 rounded-lg border border-outline bg-container">
+                <div className="text-on-muted">Umbriel</div>
                 <div className="font-mono text-slate-200 tabular-nums">{ramReport.compositorMb} MB</div>
               </div>
-              <div className="px-2.5 py-1.5 rounded-lg border border-slate-800/80 bg-[#090D14]">
-                <div className="text-slate-400">Bar</div>
+              <div className="px-2.5 py-1.5 rounded-lg border border-outline bg-container">
+                <div className="text-on-muted">Bar</div>
                 <div className="font-mono text-slate-200 tabular-nums">{ramReport.barMb} MB</div>
               </div>
-              <div className="px-2.5 py-1.5 rounded-lg border border-slate-800/80 bg-[#090D14]">
-                <div className="text-slate-400">{ecosystem.terminalApp}</div>
+              <div className="px-2.5 py-1.5 rounded-lg border border-outline bg-container">
+                <div className="text-on-muted">{ecosystem.terminalApp}</div>
                 <div className="font-mono text-slate-200 tabular-nums">{ramReport.terminalMb} MB</div>
               </div>
-              <div className="px-2.5 py-1.5 rounded-lg border border-slate-800/80 bg-[#090D14]">
-                <div className="text-slate-400">{ecosystem.launcherApp}</div>
+              <div className="px-2.5 py-1.5 rounded-lg border border-outline bg-container">
+                <div className="text-on-muted">{ecosystem.launcherApp}</div>
                 <div className="font-mono text-slate-200 tabular-nums">{ramReport.launcherMb} MB</div>
               </div>
-              <div className="px-2.5 py-1.5 rounded-lg border border-slate-800/80 bg-[#090D14]">
-                <div className="text-slate-400">{tr(lang, 'FX/буферы', 'FX/buf')}</div>
+              <div className="px-2.5 py-1.5 rounded-lg border border-outline bg-container">
+                <div className="text-on-muted">{tr(lang, 'FX/буферы', 'FX/buf')}</div>
                 <div className="font-mono text-slate-200 tabular-nums">
                   {ramReport.notifyMb + ramReport.fxAndBuffersMb} MB
                 </div>
@@ -394,7 +394,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
             {ultraNotice && !ultraNotice.enabled && (
               <div
                 data-testid="ultra-mode-notice"
-                className="text-[11px] text-slate-300 pt-2 border-t border-slate-800/80"
+                className="text-[11px] text-slate-300 pt-2 border-t border-outline"
               >
                 {ultraNotice.restored
                   ? tr(
@@ -415,13 +415,13 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
         {subTab === 'packages' ? (
           <>
             {/* Package Input Box */}
-            <div className="p-4 rounded-xl border border-slate-800/80 bg-[#090D14] space-y-3">
+            <div className="p-4 rounded-xl border border-outline bg-container space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <label htmlFor="pkg-list-input" className="text-xs font-semibold text-slate-100">
                     {tr(lang, 'Список установленных пакетов', 'Installed Packages List')}
                   </label>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-on-muted">
                     {tr(lang, 'Выполните', 'Run')}{' '}
                     <code className="text-sky-300">pacman -Qq &gt; packages.txt</code>{' '}
                     {tr(lang, 'или', 'or')} <code className="text-sky-300">pacman -Q</code>{' '}
@@ -438,7 +438,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
                         inspectMacosPackages
                           ? 'bg-sky-500/15 border-sky-400/60 text-sky-300'
-                          : 'bg-[#0E131E] border-slate-700 text-slate-300 hover:border-slate-600'
+                          : 'bg-surface border-outline-strong text-slate-300 hover:border-slate-600'
                       }`}
                     >
                       <PackageCheck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -478,7 +478,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                         setSyncNotice(null);
                       }}
                       aria-label={tr(lang, 'Очистить список пакетов', 'Clear package list')}
-                      className="p-1.5 text-slate-400 hover:text-rose-400 bg-slate-800/70 rounded-lg transition-colors"
+                      className="p-1.5 text-on-muted hover:text-rose-400 bg-slate-800/70 rounded-lg transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -500,16 +500,16 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                   'Paste pacman -Qq output (one package per line), e.g.: alacritty, waybar, wofi, mako...'
                 )}
                 data-testid="package-list-textarea"
-                className="w-full p-3 font-mono text-xs bg-[#0B0F17] border border-slate-800 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                className="w-full p-3 font-mono text-xs bg-canvas border border-outline rounded-lg text-slate-100 placeholder:text-on-muted/75 focus:outline-none focus:border-sky-400"
               />
             </div>
 
             {analysis.totalPackages === 0 ? (
-              <div className="p-6 rounded-xl border border-dashed border-slate-800 bg-[#090D14]/60 text-center space-y-2">
+              <div className="p-6 rounded-xl border border-dashed border-outline bg-container/60 text-center space-y-2">
                 <p className="text-sm font-medium text-slate-200">
                   {tr(lang, 'Вставьте список пакетов для аудита', 'Paste your package list to start auditing')}
                 </p>
-                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                <p className="text-xs text-on-muted max-w-md mx-auto">
                   {tr(
                     lang,
                     'Анализатор найдёт дублирующие программы и недостающие компоненты Umbriel/Waybar, а затем добавит найденные приложения в боковую панель конструктора.',
@@ -521,8 +521,8 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
               <>
                 {/* Metrics Strip */}
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="p-3 rounded-lg border border-slate-800/80 bg-[#090D14]">
-                    <div className="text-[11px] text-slate-400">
+                  <div className="p-3 rounded-lg border border-outline bg-container">
+                    <div className="text-[11px] text-on-muted">
                       {tr(lang, 'Распознано пакетов', 'Packages Parsed')}
                     </div>
                     <div
@@ -532,8 +532,8 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                       {analysis.totalPackages}
                     </div>
                   </div>
-                  <div className="p-3 rounded-lg border border-slate-800/80 bg-[#090D14]">
-                    <div className="text-[11px] text-slate-400">
+                  <div className="p-3 rounded-lg border border-outline bg-container">
+                    <div className="text-[11px] text-on-muted">
                       {tr(lang, 'Лишние / дубли', 'Redundant / Dupes')}
                     </div>
                     <div
@@ -543,8 +543,8 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                       {analysis.redundant.length}
                     </div>
                   </div>
-                  <div className="p-3 rounded-lg border border-slate-800/80 bg-[#090D14]">
-                    <div className="text-[11px] text-slate-400">
+                  <div className="p-3 rounded-lg border border-outline bg-container">
+                    <div className="text-[11px] text-on-muted">
                       {tr(lang, 'Не хватает', 'Missing')}
                     </div>
                     <div
@@ -584,7 +584,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                         )
                       );
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-sky-400 hover:bg-sky-300 text-slate-950 rounded-lg transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-sky-400 hover:bg-sky-300 text-on-primary rounded-lg transition-colors shrink-0"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     {tr(lang, 'Синхронизировать Umbriel под пакеты', 'Sync Umbriel to Packages')}
@@ -595,14 +595,14 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                 {analysis.themePackageChecks && analysis.themePackageChecks.length > 0 && (
                   <div
                     data-testid="macos-theme-pkg-checklist"
-                    className="p-4 rounded-xl border border-slate-700/80 bg-[#090D14] space-y-3"
+                    className="p-4 rounded-xl border border-outline-strong bg-container space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h3 className="text-xs font-semibold text-slate-100">
                           {tr(lang, 'Пакеты для темы MacOS', 'MacOS Theme Package Check')}
                         </h3>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-on-muted">
                           {tr(
                             lang,
                             'Без тяжёлого Liquid Glass: шрифты, лёгкий стек Wayland и WhiteSur CSS-темы.',
@@ -624,7 +624,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                           className={`px-3 py-2 rounded-lg border flex items-center justify-between gap-2 text-xs ${
                             chk.installed
                               ? 'border-emerald-500/30 bg-emerald-500/[0.05]'
-                              : 'border-slate-800 bg-[#0B0F17]'
+                              : 'border-outline bg-canvas'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
@@ -643,14 +643,14 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                               <div className="font-mono text-[11px] text-slate-100 truncate">
                                 {chk.packageName}
                               </div>
-                              <div className="text-[10.5px] text-slate-400 truncate">
+                              <div className="text-[10.5px] text-on-muted truncate">
                                 {lang === 'en' ? chk.roleEn : chk.roleRu}
                               </div>
                             </div>
                           </div>
                           <span
                             className={`font-mono text-[10px] uppercase shrink-0 ${
-                              chk.source === 'aur' ? 'text-amber-300' : 'text-slate-400'
+                              chk.source === 'aur' ? 'text-amber-300' : 'text-on-muted'
                             }`}
                           >
                             {chk.source}
@@ -697,7 +697,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                               ? 'text-rose-300'
                               : item.priority === 'recommended'
                               ? 'text-sky-300'
-                              : 'text-slate-400';
+                              : 'text-on-muted';
 
                           const localized =
                             lang === 'en' ? ANALYZER_FINDING_EN[item.id] : undefined;
@@ -707,7 +707,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                           return (
                             <label
                               key={item.id}
-                              className="p-3 rounded-lg border border-slate-800/80 bg-[#090D14] flex items-start gap-3 cursor-pointer hover:border-slate-700 transition-colors"
+                              className="p-3 rounded-lg border border-outline bg-container flex items-start gap-3 cursor-pointer hover:border-outline-strong transition-colors"
                             >
                               <input
                                 type="checkbox"
@@ -736,8 +736,8 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                                     </span>
                                   </span>
                                 </div>
-                                <p className="text-xs text-slate-400">{reason}</p>
-                                <div className="text-[11px] font-mono text-slate-500">
+                                <p className="text-xs text-on-muted">{reason}</p>
+                                <div className="text-[11px] font-mono text-on-muted/75">
                                   {tr(lang, 'Пакет:', 'Package:')}{' '}
                                   <span className="text-slate-300">{item.packageName}</span>
                                   {item.alternatives && item.alternatives.length > 0
@@ -752,7 +752,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
 
                       {/* Install Commands (pacman + optional AUR) */}
                       <div className="space-y-2">
-                        <div className="p-3 rounded-lg border border-slate-800 bg-[#090D14] flex items-center justify-between gap-3">
+                        <div className="p-3 rounded-lg border border-outline bg-container flex items-center justify-between gap-3">
                           <code
                             data-testid="pacman-install-cmd"
                             className="font-mono text-xs text-emerald-300 truncate"
@@ -823,7 +823,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                 </div>
 
                 {/* Redundant / Overlapping Packages Section */}
-                <div className="border-t border-slate-800/80 pt-5 space-y-3">
+                <div className="border-t border-outline pt-5 space-y-3">
                   <h3 className="text-xs font-semibold text-slate-200">
                     {tr(
                       lang,
@@ -833,7 +833,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                   </h3>
 
                   {analysis.redundant.length === 0 ? (
-                    <div className="p-3.5 rounded-lg border border-slate-800 bg-[#090D14] text-xs text-slate-400">
+                    <div className="p-3.5 rounded-lg border border-outline bg-container text-xs text-on-muted">
                       {tr(
                         lang,
                         'Конфликтующих или дублирующихся пакетов не обнаружено.',
@@ -852,7 +852,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                         return (
                           <div
                             key={item.id}
-                            className="p-3.5 rounded-lg border border-slate-800/80 bg-[#090D14] space-y-1.5"
+                            className="p-3.5 rounded-lg border border-outline bg-container space-y-1.5"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
@@ -870,12 +870,12 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                                 <span>{title}</span>
                               </div>
                             </div>
-                            <div className="text-[11px] font-mono text-slate-400">
+                            <div className="text-[11px] font-mono text-on-muted">
                               {tr(lang, 'Найдено:', 'Matched:')}{' '}
                               {item.matchedPackages.join(', ')}
                             </div>
                             <p className="text-xs text-slate-300">{reason}</p>
-                            <p className="text-xs text-slate-400">{recommendation}</p>
+                            <p className="text-xs text-on-muted">{recommendation}</p>
                             {item.removeCommand && (
                               <div className="pt-1 flex items-center justify-between gap-2">
                                 <code className="font-mono text-[11px] text-amber-300 truncate">
@@ -909,7 +909,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                 <h3 className="text-xs font-semibold text-slate-200">
                   {tr(lang, 'Визуальная согласованность всей системы', 'Unified System Visual Preview')}
                 </h3>
-                <span className="text-[11px] font-mono text-slate-400">
+                <span className="text-[11px] font-mono text-on-muted">
                   {palette.isDark
                     ? tr(lang, 'Тёмная схема', 'Dark scheme')
                     : tr(lang, 'Светлая схема', 'Light scheme')}{' '}
@@ -920,7 +920,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
               <div
                 data-testid="unified-ecosystem-preview"
                 style={{ backgroundColor: palette.wallpaper }}
-                className="p-4 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3"
+                className="p-4 rounded-xl border border-outline grid grid-cols-1 sm:grid-cols-2 gap-3"
               >
                 {/* Mini Terminal */}
                 <div
@@ -1014,7 +1014,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                   </div>
                 </div>
 
-                {/* Mini Swaylock + GTK Card */}
+                {/* Mini GTK Card */}
                 <div
                   style={{
                     backgroundColor: palette.bg,
@@ -1025,7 +1025,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                   className="p-2.5 border flex items-center justify-between gap-3 shadow-md"
                 >
                   <div className="space-y-0.5 text-[11px]">
-                    <div className="font-semibold">GTK + Swaylock</div>
+                    <div className="font-semibold">GTK 3/4</div>
                     <div style={{ color: palette.mutedFg }} className="text-[10px] font-mono">
                       {ecosystem.colorMode === 'auto'
                         ? palette.isDark
@@ -1041,16 +1041,16 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                       backgroundColor: palette.surface,
                       color: palette.fg,
                     }}
-                    className="w-10 h-10 rounded-full border-4 flex items-center justify-center font-mono text-[9px] shrink-0"
+                    className="px-2.5 py-1 rounded-full border-2 flex items-center justify-center font-mono text-[9px] shrink-0"
                   >
-                    LOCK
+                    GTK
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Unified Settings Controls */}
-            <div className="p-4 rounded-xl border border-slate-800/80 bg-[#090D14] space-y-4">
+            <div className="p-4 rounded-xl border border-outline bg-container space-y-4">
               <h3 className="text-xs font-semibold text-slate-200">
                 {tr(lang, 'Общие параметры оформления приложений', 'Shared App Styling Options')}
               </h3>
@@ -1362,7 +1362,6 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                     placeholder="mako"
                     options={[
                       { value: 'mako', label: 'mako/config' },
-                      { value: 'swaync', label: 'swaync/style.css + config.json' },
                     ]}
                     onCommit={(raw) =>
                       onUpdateEcosystem((prev) => ({
@@ -1370,29 +1369,13 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                         notifyApp: (raw.trim() || 'mako') as 'mako' | 'swaync',
                       }))
                     }
-                    onAutoDetect={() =>
-                      analysis.detected.notifications.includes('swaync') ? 'swaync' : 'mako'
-                    }
+                    onAutoDetect={() => 'mako'}
                     className={inputClass}
                   />
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1 border-t border-slate-800/80">
-                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={ecosystem.includeSwaylock}
-                    onChange={(e) =>
-                      onUpdateEcosystem((prev) => ({
-                        ...prev,
-                        includeSwaylock: e.target.checked,
-                      }))
-                    }
-                    className="accent-sky-400"
-                  />
-                  <span>{tr(lang, 'Генерировать swaylock/config', 'Generate swaylock/config')}</span>
-                </label>
+              <div className="flex flex-wrap items-center gap-4 pt-1 border-t border-outline">
                 <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1450,8 +1433,8 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
             </div>
 
             {/* Generated Dotfiles Inspector */}
-            <div className="rounded-xl border border-slate-800/80 bg-[#090D14] overflow-hidden">
-              <div className="px-3 py-2 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-[#0B0F17]">
+            <div className="rounded-xl border border-outline bg-container overflow-hidden">
+              <div className="px-3 py-2 border-b border-outline flex flex-wrap items-center justify-between gap-2 bg-canvas">
                 <div
                   className="flex flex-wrap items-center gap-1"
                   role="tablist"
@@ -1469,7 +1452,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                         className={`px-2.5 py-1 text-[11px] font-mono rounded-md transition-colors ${
                           isActive
                             ? 'bg-slate-800 text-sky-300 font-medium'
-                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                            : 'text-on-muted hover:text-slate-200 hover:bg-slate-800/40'
                         }`}
                       >
                         {file.id}
@@ -1485,7 +1468,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                     <div className="flex items-center gap-2 text-xs">
                       <FileCode2 className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
                       <span className="font-semibold text-slate-200">{activeFile.appLabel}</span>
-                      <span className="font-mono text-[11px] text-slate-400">
+                      <span className="font-mono text-[11px] text-on-muted">
                         {activeFile.pathHint}
                       </span>
                     </div>
@@ -1510,7 +1493,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => downloadFile(activeFile.downloadName, activeFile.content)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-sky-400 hover:bg-sky-300 text-slate-950 rounded-md transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-sky-400 hover:bg-sky-300 text-on-primary rounded-md transition-colors"
                       >
                         <Download className="w-3 h-3" aria-hidden="true" />
                         <span>{tr(lang, 'Скачать', 'Download')}</span>
@@ -1520,7 +1503,7 @@ export const EcosystemPanel: React.FC<EcosystemPanelProps> = ({
 
                   <pre
                     data-testid="ecosystem-file-preview"
-                    className="p-3 rounded-lg bg-[#0B0F17] border border-slate-800/80 font-mono text-xs text-slate-200 overflow-x-auto max-h-72 overflow-y-auto leading-relaxed"
+                    className="p-3 rounded-lg bg-canvas border border-outline font-mono text-xs text-slate-200 overflow-x-auto max-h-72 overflow-y-auto leading-relaxed"
                   >
                     {activeFile.content}
                   </pre>

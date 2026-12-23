@@ -10,6 +10,8 @@ const SECTIONS: AutocompleteItem[] = [
   { label: '[control_center]', insertText: '[control_center]', category: 'section', detail: 'Noctalia', documentation: 'Центр управления (sidebar, width, hidden_tabs)' },
   { label: '[notification]', insertText: '[notification]', category: 'section', detail: 'Noctalia', documentation: 'Уведомления (layer, filter_order)' },
   { label: '[lockscreen_widgets]', insertText: '[lockscreen_widgets]', category: 'section', detail: 'Noctalia', documentation: 'Виджеты на экране блокировки' },
+  { label: '[widget.net_rx]', insertText: '[widget.net_rx]', category: 'section', detail: 'Noctalia', documentation: 'Виджет sysmon скорости загрузки сети (net_rx)' },
+  { label: '[system.monitor]', insertText: '[system.monitor]', category: 'section', detail: 'Noctalia', documentation: 'Интервал опроса сети network_poll_seconds' },
 ];
 
 const SECTION_KEYS: Record<string, AutocompleteItem[]> = {
@@ -35,9 +37,18 @@ const SECTION_KEYS: Record<string, AutocompleteItem[]> = {
   dock: [
     { label: 'enabled', insertText: 'enabled = true', category: 'key', detail: 'bool', documentation: 'Включить док' },
     { label: 'position', insertText: 'position = "bottom"', category: 'key', detail: 'bottom|top|left|right', documentation: 'Расположение дока' },
+    { label: 'layer', insertText: 'layer = "overlay"', category: 'key', detail: 'overlay|top', documentation: 'Слой layer-shell: overlay парит поверх окон и fullscreen' },
+    { label: 'reserve_space', insertText: 'reserve_space = false', category: 'key', detail: 'bool', documentation: 'false — док не отнимает место у окон, а парит над ними' },
+    { label: 'smart_auto_hide', insertText: 'smart_auto_hide = true', category: 'key', detail: 'bool', documentation: 'Умное скрытие при наличии/перекрытии окон; показ при наведении на край' },
+    { label: 'auto_hide', insertText: 'auto_hide = false', category: 'key', detail: 'bool', documentation: 'Постоянное автоскрытие по курсору' },
+    { label: 'auto_hide_reveal_delay_ms', insertText: 'auto_hide_reveal_delay_ms = 120', category: 'key', detail: '0..2000', documentation: 'Задержка появления при наведении мыши на край экрана (мс)' },
+    { label: 'margin_edge', insertText: 'margin_edge = 10', category: 'key', detail: 'int', documentation: 'Отступ капсулы дока от края экрана (px)' },
+    { label: 'concave_edge_corners', insertText: 'concave_edge_corners = false', category: 'key', detail: 'bool', documentation: 'false для парящей капсулы; true требует margin_edge = 0' },
+    { label: 'border_width', insertText: 'border_width = 1.0', category: 'key', detail: 'float', documentation: 'Толщина контура капсулы дока (px)' },
+    { label: 'radius', insertText: 'radius = 999', category: 'key', detail: 'int', documentation: 'Скругление углов капсулы дока (999 = полный pill)' },
     { label: 'icon_size', insertText: 'icon_size = 48', category: 'key', detail: 'int', documentation: 'Размер иконок' },
     { label: 'compositor_blur', insertText: 'compositor_blur = true', category: 'key', detail: 'bool', documentation: 'Размытие фона через umbrielfx' },
-    { label: 'background_opacity', insertText: 'background_opacity = 0.88', category: 'key', detail: 'float', documentation: 'Прозрачность фона дока' },
+    { label: 'background_opacity', insertText: 'background_opacity = 0.84', category: 'key', detail: 'float', documentation: 'Прозрачность фона капсулы дока' },
   ],
   control_center: [
     { label: 'sidebar', insertText: 'sidebar = "compact"', category: 'key', detail: 'full|compact|none', documentation: 'Режим боковой панели' },

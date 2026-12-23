@@ -58,7 +58,12 @@ export interface PackageAnalysisResult {
   missing: MissingPackageFinding[];
   themePackageChecks?: ThemePackageCheck[];
   recommendedTerm: 'alacritty' | 'foot' | 'kitty';
-  recommendedMenu: 'wofi --show drun' | 'fuzzel' | 'rofi -show drun' | 'wmenu-run';
+  recommendedMenu:
+    | 'noctalia msg panel-toggle launcher'
+    | 'wofi --show drun'
+    | 'fuzzel'
+    | 'rofi -show drun'
+    | 'wmenu-run';
   recommendedFont: string;
   installCommand: string;
   aurInstallCommand?: string;
@@ -220,7 +225,7 @@ export const MACOS_THEME_PACKAGES: Array<{
     source: 'pacman',
     priority: 'recommended',
     titleRu: 'Применение GTK-темы и иконок (nwg-look)',
-    reasonRu: 'Корректно включает WhiteSur-тему, иконки и курсоры для Thunar/GTK3/GTK4 в Sway.',
+    reasonRu: 'Корректно включает WhiteSur-тему, иконки и курсоры для Thunar/GTK3/GTK4 в UmbrielWM.',
     roleRu: 'Менеджер GTK-тем для Wayland',
     roleEn: 'Wayland GTK theme switcher',
   },
@@ -383,7 +388,7 @@ export function analyzeInstalledPackages(
       severity: 'info',
       matchedPackages: detected.terminals,
       reason: 'Для цельного внешнего вида удобнее настроить один основной терминал под единую палитру и шрифт.',
-      recommendation: `Оставьте ${preferred} как основной $term в Sway, остальные при желании можно удалить.`,
+      recommendation: `Оставьте ${preferred} как основной терминал в UmbrielWM, остальные при желании можно удалить.`,
       removeCommand: `sudo pacman -Rns ${extras.join(' ')}`,
     });
   }
@@ -482,10 +487,112 @@ export function analyzeInstalledPackages(
     });
   }
 
-  // --- Missing Packages for cohesive UmbrielWM + Waybar ---
-  const missing: MissingPackageFinding[] = [];
-
   const hasNoctalia = hasAny(pkgSet, ['noctalia', 'noctalia-shell', 'noctalia-shell-git']);
+
+  // 10. Packages duplicated by Noctalia Shell + UmbrielWM built-in features
+  if (hasNoctalia) {
+    const noctaliaDuplicateGroups: Array<{
+      id: string;
+      pkgs: string[];
+      title: string;
+      reason: string;
+      recommendation: string;
+    }> = [
+      {
+        id: 'noc-dup-bar',
+        pkgs: pickMatches(pkgSet, ['waybar']),
+        title: 'Лишняя панель Waybar (уже встроена в Noctalia)',
+        reason: 'Noctalia Shell из коробки включает нативную панель и док с общей темой Material 3.',
+        recommendation: 'Удалите waybar, если не планируете заменять встроенную панель Noctalia.',
+      },
+      {
+        id: 'noc-dup-launcher',
+        pkgs: detected.launchers,
+        title: `Дублирующие лаунчеры (${detected.launchers.join(', ')})`,
+        reason: 'В Noctalia уже встроен лаунчер (noctalia msg panel-toggle launcher).',
+        recommendation: 'Отдельные лаунчеры не нужны, если используется стандартный бинд Mod.',
+      },
+      {
+        id: 'noc-dup-notifications',
+        pkgs: detected.notifications,
+        title: `Дублирующий демон уведомлений (${detected.notifications.join(', ')})`,
+        reason: 'Noctalia предоставляет встроенные уведомления и OSD громкости/яркости.',
+        recommendation: 'Удалите отдельный демон, чтобы избежать конфликта D-Bus notifications.',
+      },
+      {
+        id: 'noc-dup-lock',
+        pkgs: detected.lockers,
+        title: `Дублирующий экран блокировки (${detected.lockers.join(', ')})`,
+        reason: 'Noctalia имеет встроенный lockscreen (noctalia msg session lock).',
+        recommendation: 'Внешний локскрин не требуется при активной оболочке Noctalia.',
+      },
+      {
+        id: 'noc-dup-idle',
+        pkgs: detected.idleDaemons,
+        title: 'Дублирующий менеджер простоя (swayidle)',
+        reason: 'Umbriel и Noctalia поддерживают встроенные правила простоя [idle.behavior.*].',
+        recommendation: 'Можно заменить swayidle на нативные правила в конфигурации.',
+      },
+      {
+        id: 'noc-dup-wallpaper',
+        pkgs: pickMatches(pkgSet, ['swaybg']),
+        title: 'Лишняя утилита обоев (swaybg)',
+        reason: 'Noctalia сам рисует обои и строит из них динамическую палитру Material 3.',
+        recommendation: 'Удалите swaybg, чтобы не запускать второй слой обоев.',
+      },
+      {
+        id: 'noc-dup-polkit',
+        pkgs: pickMatches(pkgSet, ['polkit-gnome']),
+        title: 'Дублирующий polkit-агент (polkit-gnome)',
+        reason: 'В Noctalia встроен свой polkit-агент (polkit_agent = true).',
+        recommendation: 'Не запускайте polkit-gnome одновременно со встроенным агентом Noctalia.',
+      },
+      {
+        id: 'noc-dup-nightlight',
+        pkgs: pickMatches(pkgSet, ['wlsunset']),
+        title: 'Дублирующий ночной свет (wlsunset)',
+        reason: 'В Noctalia встроен режим ночного света (noctalia msg nightlight-toggle).',
+        recommendation: 'Удалите wlsunset для управления цветовой температурой из Control Center.',
+      },
+      {
+        id: 'noc-dup-cliphist',
+        pkgs: pickMatches(pkgSet, ['cliphist']),
+        title: 'Дублирующая история буфера обмена (cliphist)',
+        reason: 'В Noctalia уже есть панель истории буфера обмена (noctalia msg panel-toggle clipboard).',
+        recommendation: 'Удалите cliphist (wl-clipboard можно оставить для CLI-утилит).',
+      },
+      {
+        id: 'noc-dup-screenshots',
+        pkgs: detected.screenshotTools,
+        title: `Дублирующие утилиты скриншотов (${detected.screenshotTools.join(', ')})`,
+        reason: 'Umbriel нативно делает скриншоты (screenshot-output / region / window), а Noctalia включает редактор аннотаций.',
+        recommendation: 'Можно удалить сторонний стек скриншотов, если не нужны спецскрипты.',
+      },
+      {
+        id: 'noc-dup-nm-applet',
+        pkgs: pickMatches(pkgSet, ['network-manager-applet']),
+        title: 'Дублирующий трей-апплет сети (network-manager-applet)',
+        reason: 'Управление Wi-Fi, Bluetooth и звуком уже встроено в Noctalia Control Center.',
+        recommendation: 'Удалите network-manager-applet, чтобы не дублировать иконки в трее.',
+      },
+    ];
+
+    for (const grp of noctaliaDuplicateGroups) {
+      if (grp.pkgs.length === 0) continue;
+      redundant.push({
+        id: grp.id,
+        title: grp.title,
+        severity: 'info',
+        matchedPackages: grp.pkgs,
+        reason: grp.reason,
+        recommendation: grp.recommendation,
+        removeCommand: `sudo pacman -Rns ${grp.pkgs.join(' ')}`,
+      });
+    }
+  }
+
+  // --- Missing Packages for cohesive UmbrielWM + Noctalia ---
+  const missing: MissingPackageFinding[] = [];
 
   if (!hasAny(pkgSet, ['umbriel', 'umbriel-git'])) {
     missing.push({
@@ -574,7 +681,7 @@ export function analyzeInstalledPackages(
     });
   }
 
-  if (!pkgSet.has('cliphist')) {
+  if (!hasNoctalia && !pkgSet.has('cliphist')) {
     missing.push({
       id: 'miss-cliphist',
       packageName: 'cliphist',
@@ -607,16 +714,14 @@ export function analyzeInstalledPackages(
     });
   }
 
-  if (!pkgSet.has('waybar')) {
+  if (!hasNoctalia && !pkgSet.has('waybar')) {
     missing.push({
       id: 'miss-waybar',
       packageName: 'waybar',
       category: 'core',
-      priority: hasNoctalia ? 'optional' : 'required',
-      title: 'Отдельная панель Waybar (опц.)',
-      reason: hasNoctalia
-        ? 'Опциональная альтернатива, если захотите заменить встроенную панель Noctalia Shell.'
-        : 'Необходим для отображения отдельной панели без Noctalia Shell.',
+      priority: 'required',
+      title: 'Отдельная панель Waybar',
+      reason: 'Необходим для отображения отдельной панели без Noctalia Shell.',
     });
   }
 
@@ -628,11 +733,11 @@ export function analyzeInstalledPackages(
       category: 'core',
       priority: 'required',
       title: 'Wayland-терминал (alacritty)',
-      reason: 'Не найден ни один совместимый терминал для запуска по $mod+Return.',
+      reason: 'Не найден ни один совместимый терминал для запуска по Mod+Return.',
     });
   }
 
-  if (!hasAny(pkgSet, ['wofi', 'fuzzel', 'rofi-wayland', 'wmenu'])) {
+  if (!hasNoctalia && !hasAny(pkgSet, ['wofi', 'fuzzel', 'rofi-wayland', 'wmenu'])) {
     missing.push({
       id: 'miss-launcher',
       packageName: 'wofi',
@@ -640,29 +745,29 @@ export function analyzeInstalledPackages(
       category: 'core',
       priority: 'required',
       title: 'Лаунчер приложений (wofi или fuzzel)',
-      reason: 'Не найдено меню запуска программ для $mod+d.',
+      reason: 'Не найдено меню запуска программ (в Noctalia уже встроен лаунчер по Mod).',
     });
   }
 
-  if (!pkgSet.has('grim')) {
+  if (!hasNoctalia && !pkgSet.has('grim')) {
     missing.push({
       id: 'miss-grim',
       packageName: 'grim',
       category: 'core',
       priority: 'recommended',
       title: 'Скриншоты экрана (grim)',
-      reason: 'Базовая утилита снятия скриншотов в Sway.',
+      reason: 'Нужен только без встроенных команд screenshot-* в UmbrielWM.',
     });
   }
 
-  if (!pkgSet.has('slurp')) {
+  if (!hasNoctalia && !pkgSet.has('slurp')) {
     missing.push({
       id: 'miss-slurp',
       packageName: 'slurp',
       category: 'core',
       priority: 'recommended',
       title: 'Выделение области экрана (slurp)',
-      reason: 'Позволяет выбирать область при съёмке скриншота.',
+      reason: 'Нужен только без встроенного screenshot-region в UmbrielWM.',
     });
   }
 
@@ -671,42 +776,44 @@ export function analyzeInstalledPackages(
       id: 'miss-wl-clipboard',
       packageName: 'wl-clipboard',
       category: 'clipboard',
-      priority: 'required',
+      priority: hasNoctalia ? 'optional' : 'required',
       title: 'Системный буфер обмена Wayland (wl-clipboard)',
-      reason: 'Необходим для копирования скриншотов и работы буфера обмена в терминале.',
+      reason: hasNoctalia
+        ? 'Опционально для консольных утилит (панель истории буфера уже встроена в Noctalia).'
+        : 'Необходим для копирования скриншотов и работы буфера обмена в терминале.',
     });
   }
 
-  if (!pkgSet.has('brightnessctl')) {
+  if (!hasNoctalia && !pkgSet.has('brightnessctl')) {
     missing.push({
       id: 'miss-brightnessctl',
       packageName: 'brightnessctl',
       category: 'core',
       priority: 'recommended',
       title: 'Управление яркостью экрана (brightnessctl)',
-      reason: 'Нужен для работы функциональных клавиш яркости ноутбука.',
+      reason: 'Нужен только без встроенного noctalia msg brightness-up/down.',
     });
   }
 
-  if (!pkgSet.has('polkit-gnome')) {
+  if (!hasNoctalia && !pkgSet.has('polkit-gnome')) {
     missing.push({
       id: 'miss-polkit',
       packageName: 'polkit-gnome',
       category: 'wayland',
       priority: 'recommended',
       title: 'Агент прав администратора (polkit-gnome)',
-      reason: 'Без него графические приложения не смогут запрашивать пароль root.',
+      reason: 'Без него графические приложения не смогут запрашивать пароль root (в Noctalia уже встроен).',
     });
   }
 
-  if (!pkgSet.has('wlsunset')) {
+  if (!hasNoctalia && !pkgSet.has('wlsunset')) {
     missing.push({
       id: 'miss-wlsunset',
       packageName: 'wlsunset',
       category: 'wayland',
       priority: 'optional',
       title: 'Ночная цветовая температура экрана (wlsunset)',
-      reason: 'Мягко снижает синий свет вечером — бережёт глаза и дополняет тёмные темы.',
+      reason: 'Мягко снижает синий свет вечером (в Noctalia уже встроен nightlight-toggle).',
     });
   }
 
@@ -721,13 +828,15 @@ export function analyzeInstalledPackages(
     });
   }
 
-  const isMacTheme = targetThemeId === 'macos' || targetThemeId === 'macos-light';
+  const isMacTheme = targetThemeId === 'macos' || targetThemeId === 'macos-light' || targetThemeId === 'macos-forest';
+  const noctaliaCoveredMacPkgs = new Set(['swaybg', 'fuzzel', 'satty']);
   let themePackageChecks: ThemePackageCheck[] | undefined;
 
   if (isMacTheme) {
     themePackageChecks = MACOS_THEME_PACKAGES.map((item) => {
       const candidates = [item.packageName, ...(item.alternatives ?? [])];
-      const installed = hasAny(pkgSet, candidates);
+      const coveredByNoctalia = hasNoctalia && noctaliaCoveredMacPkgs.has(item.packageName);
+      const installed = hasAny(pkgSet, candidates) || coveredByNoctalia;
       if (!installed && !missing.some((m) => m.packageName === item.packageName)) {
         missing.push({
           id: item.id,
@@ -744,8 +853,8 @@ export function analyzeInstalledPackages(
         packageName: item.packageName,
         source: item.source,
         installed,
-        roleRu: item.roleRu,
-        roleEn: item.roleEn,
+        roleRu: coveredByNoctalia ? `${item.roleRu} (встроено в Noctalia)` : item.roleRu,
+        roleEn: coveredByNoctalia ? `${item.roleEn} (built into Noctalia)` : item.roleEn,
         alternatives: item.alternatives,
       };
     });
@@ -764,20 +873,26 @@ export function analyzeInstalledPackages(
       ? 'foot'
       : 'alacritty';
 
-  const recommendedMenu: 'wofi --show drun' | 'fuzzel' | 'rofi -show drun' | 'wmenu-run' =
-    isMacTheme && pkgSet.has('fuzzel')
-      ? 'fuzzel'
-      : pkgSet.has('wofi')
-      ? 'wofi --show drun'
-      : pkgSet.has('fuzzel')
-      ? 'fuzzel'
-      : pkgSet.has('rofi-wayland') || pkgSet.has('rofi')
-      ? 'rofi -show drun'
-      : pkgSet.has('wmenu')
-      ? 'wmenu-run'
-      : isMacTheme
-      ? 'fuzzel'
-      : 'wofi --show drun';
+  const recommendedMenu:
+    | 'noctalia msg panel-toggle launcher'
+    | 'wofi --show drun'
+    | 'fuzzel'
+    | 'rofi -show drun'
+    | 'wmenu-run' = hasNoctalia
+    ? 'noctalia msg panel-toggle launcher'
+    : isMacTheme && pkgSet.has('fuzzel')
+    ? 'fuzzel'
+    : pkgSet.has('wofi')
+    ? 'wofi --show drun'
+    : pkgSet.has('fuzzel')
+    ? 'fuzzel'
+    : pkgSet.has('rofi-wayland') || pkgSet.has('rofi')
+    ? 'rofi -show drun'
+    : pkgSet.has('wmenu')
+    ? 'wmenu-run'
+    : isMacTheme
+    ? 'fuzzel'
+    : 'wofi --show drun';
 
   const recommendedFont = isMacTheme
     ? pkgSet.has('otf-san-francisco')
@@ -837,37 +952,39 @@ export function applyPackagesToUmbrielModel(
     }
   };
 
-  if (analysis.packages.some((p) => p.includes('noctalia'))) {
+  const hasNoctalia = analysis.packages.some((p) => p.includes('noctalia'));
+
+  if (hasNoctalia) {
     ensureExec('noctalia', 'noctalia');
+  } else {
+    if (analysis.detected.notifications.includes('mako')) {
+      ensureExec('mako', 'mako');
+    } else if (analysis.detected.notifications.includes('swaync')) {
+      ensureExec('swaync', 'swaync');
+    }
+
+    if (analysis.detected.gtkTools.includes('polkit-gnome')) {
+      ensureExec('polkit-gnome', '/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1');
+    }
+
+    if (analysis.detected.networkManagers.includes('network-manager-applet')) {
+      ensureExec('nm-applet', 'nm-applet --indicator');
+    }
+
+    if (analysis.detected.hasCliphist) {
+      ensureExec('cliphist', 'wl-paste --watch cliphist store');
+    }
+
+    if (analysis.detected.lockers.includes('swaylock') && analysis.detected.idleDaemons.includes('swayidle')) {
+      ensureExec(
+        'swayidle',
+        `swayidle -w timeout 300 'swaylock -f' timeout 600 'umbriel msg dpms-off'`
+      );
+    }
   }
 
-  if (analysis.detected.notifications.includes('mako')) {
-    ensureExec('mako', 'mako');
-  } else if (analysis.detected.notifications.includes('swaync')) {
-    ensureExec('swaync', 'swaync');
-  }
-
-  if (analysis.detected.gtkTools.includes('polkit-gnome')) {
-    ensureExec('polkit-gnome', '/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1');
-  }
-
-  if (analysis.detected.bluetoothTools.includes('blueman')) {
+  if (analysis.detected.bluetoothTools.includes('blueman') && !hasNoctalia) {
     ensureExec('blueman-applet', 'blueman-applet');
-  }
-
-  if (analysis.detected.networkManagers.includes('network-manager-applet')) {
-    ensureExec('nm-applet', 'nm-applet --indicator');
-  }
-
-  if (analysis.detected.hasCliphist) {
-    ensureExec('cliphist', 'wl-paste --watch cliphist store');
-  }
-
-  if (analysis.detected.lockers.includes('swaylock') && analysis.detected.idleDaemons.includes('swayidle')) {
-    ensureExec(
-      'swayidle',
-      `swayidle -w timeout 300 'swaylock -f' timeout 600 'umbriel msg dpms off'`
-    );
   }
 
   return {
@@ -882,7 +999,7 @@ export function applyPackagesToUmbrielModel(
     keybinds: prev.keybinds.map((b) =>
       b.chord === 'Mod+Return'
         ? { ...b, action: `spawn ${analysis.recommendedTerm}` }
-        : b.chord === 'Mod+D'
+        : b.chord === 'Mod' || b.chord === 'Mod+D'
         ? { ...b, action: `spawn ${analysis.recommendedMenu}` }
         : b
     ),
@@ -896,8 +1013,6 @@ export type AppConfigSectionId =
   | 'app-wofi'
   | 'app-fuzzel'
   | 'app-mako'
-  | 'app-swaync'
-  | 'app-swaylock'
   | 'app-satty'
   | 'app-yazi'
   | 'app-nvim'
@@ -947,18 +1062,6 @@ const ALL_CONFIGURABLE_CATALOG: DetectedConfigurableSection[] = [
     label: 'Mako',
     packageName: 'mako',
     configPath: '~/.config/mako/config',
-  },
-  {
-    id: 'app-swaync',
-    label: 'SwayNC',
-    packageName: 'swaync',
-    configPath: '~/.config/swaync/style.css',
-  },
-  {
-    id: 'app-swaylock',
-    label: 'Swaylock',
-    packageName: 'swaylock',
-    configPath: '~/.config/swaylock/config',
   },
   {
     id: 'app-satty',
@@ -1053,31 +1156,6 @@ export function getConfigurableAppsFromAnalysis(
       label: 'Mako',
       packageName: 'mako',
       configPath: '~/.config/mako/config',
-      installed: true,
-    });
-  }
-
-  if (pkgSet.has('swaync')) {
-    sections.push({
-      id: 'app-swaync',
-      label: 'SwayNC',
-      packageName: 'swaync',
-      configPath: '~/.config/swaync/style.css',
-      installed: true,
-    });
-  }
-
-  const lockerPkg = pkgSet.has('swaylock-effects')
-    ? 'swaylock-effects'
-    : pkgSet.has('swaylock')
-    ? 'swaylock'
-    : null;
-  if (lockerPkg) {
-    sections.push({
-      id: 'app-swaylock',
-      label: 'Swaylock',
-      packageName: lockerPkg,
-      configPath: '~/.config/swaylock/config',
       installed: true,
     });
   }

@@ -1,6 +1,7 @@
 import {
   UmbrielAnimationItem,
   UmbrielAnimationStyle,
+  UmbrielCenterFocused,
   UmbrielConfigModel,
   UmbrielCornerShape,
   UmbrielDiagnostic,
@@ -12,6 +13,7 @@ import {
   UmbrielTransform,
   UmbrielVrrMode,
   UmbrielWindowRule,
+  UmbrielWorkspaceAxis,
 } from './types';
 
 export const VALID_LAYOUT_MODES: readonly UmbrielLayoutMode[] = [
@@ -19,6 +21,11 @@ export const VALID_LAYOUT_MODES: readonly UmbrielLayoutMode[] = [
   'dwindle',
   'master',
   'stacking',
+];
+export const VALID_CENTER_FOCUSED: readonly UmbrielCenterFocused[] = [
+  'never',
+  'always',
+  'on_overflow',
 ];
 export const VALID_CORNER_SHAPES: readonly UmbrielCornerShape[] = ['smooth', 'circular'];
 export const VALID_ANIM_STYLES: readonly UmbrielAnimationStyle[] = [
@@ -40,12 +47,14 @@ export const VALID_TRANSFORMS: readonly UmbrielTransform[] = [
 ];
 export const VALID_VRR_MODES: readonly UmbrielVrrMode[] = ['off', 'on', 'fullscreen'];
 export const VALID_HDR_MODES: readonly UmbrielHdrMode[] = ['off', 'auto', 'on'];
+export const VALID_WORKSPACE_AXES: readonly UmbrielWorkspaceAxis[] = ['vertical', 'horizontal'];
 
 export const KNOWN_SECTIONS = new Set([
   'include',
   'include.optional',
   'general',
   'layout',
+  'layout.scrolling',
   'appearance',
   'appearance.shadow',
   'appearance.blur',
@@ -109,8 +118,13 @@ export function createDefaultUmbrielModel(): UmbrielConfigModel {
     layout: {
       mode: 'scrolling',
       gap: 8,
-      extentPresets: [0.333, 0.5, 0.667],
-      clientMaximize: true,
+      extentPresets: [0.5, 0.82, 1.0],
+      clientMaximize: 'column',
+      scrolling: {
+        defaultExtentFraction: 0.82,
+        centerFocused: 'always',
+        centerUnderfullStrip: true,
+      },
     },
     appearance: {
       preferNoCsd: true,
@@ -170,6 +184,7 @@ export function createDefaultUmbrielModel(): UmbrielConfigModel {
         directScanout: true,
         tearing: false,
         bitDepth: 8,
+        workspaceAxis: 'vertical',
         layoutMode: '',
         wallpaper: '#0F172A',
       },
@@ -202,35 +217,61 @@ export function createDefaultUmbrielModel(): UmbrielConfigModel {
       ],
     },
     keybinds: [
+      { id: 'kb-menu', chord: 'Mod', action: 'spawn noctalia msg panel-toggle launcher' },
       { id: 'kb-term', chord: 'Mod+Return', action: 'spawn foot' },
-      { id: 'kb-menu', chord: 'Mod+Space', action: 'spawn noctalia msg panel-toggle launcher' },
-      { id: 'kb-cc', chord: 'Mod+Shift+C', action: 'spawn noctalia msg panel-toggle control-center' },
-      { id: 'kb-settings', chord: 'Mod+Shift+S', action: 'spawn noctalia msg settings-toggle' },
-      { id: 'kb-clip', chord: 'Mod+V', action: 'spawn noctalia msg panel-toggle clipboard' },
-      { id: 'kb-lock', chord: 'Mod+Shift+L', action: 'spawn noctalia msg session lock' },
-      { id: 'kb-files', chord: 'Mod+E', action: 'spawn luciole' },
-      { id: 'kb-close', chord: 'Mod+Shift+Q', action: 'window-close' },
-      { id: 'kb-float', chord: 'Mod+D', action: 'window-toggle-floating' },
-      { id: 'kb-full', chord: 'Mod+F', action: 'window-toggle-fullscreen' },
-      { id: 'kb-layout', chord: 'Mod+Tab', action: 'workspace-set-layout cycle' },
-      { id: 'kb-overview', chord: 'Mod+O', action: 'overview-toggle' },
+      { id: 'kb-close', chord: 'Mod+Q', action: 'window-close' },
+      { id: 'kb-quit', chord: 'Mod+Escape', action: 'session-quit' },
+      { id: 'kb-cycle', chord: 'Mod+F1', action: 'window-focus-next' },
+      { id: 'kb-hl', chord: 'Mod+H', action: 'window-focus-left' },
+      { id: 'kb-hj', chord: 'Mod+J', action: 'window-focus-down' },
+      { id: 'kb-hk', chord: 'Mod+K', action: 'window-focus-up' },
+      { id: 'kb-hr', chord: 'Mod+L', action: 'window-focus-right' },
       { id: 'kb-fl', chord: 'Mod+Left', action: 'window-focus-left' },
       { id: 'kb-fr', chord: 'Mod+Right', action: 'window-focus-right' },
       { id: 'kb-fu', chord: 'Mod+Up', action: 'window-focus-up' },
       { id: 'kb-fd', chord: 'Mod+Down', action: 'window-focus-down' },
-      { id: 'kb-sl', chord: 'Mod+BracketLeft', action: 'layout-scroll-left' },
-      { id: 'kb-sr', chord: 'Mod+BracketRight', action: 'layout-scroll-right' },
+      { id: 'kb-alt-fl', chord: 'Alt+Left', action: 'window-focus-left' },
+      { id: 'kb-alt-fr', chord: 'Alt+Right', action: 'window-focus-right' },
+      { id: 'kb-alt-fu', chord: 'Alt+Up', action: 'window-focus-up' },
+      { id: 'kb-alt-fd', chord: 'Alt+Down', action: 'window-focus-down' },
+      { id: 'kb-ml', chord: 'Mod+Shift+Left', action: 'column-move-left' },
+      { id: 'kb-mr', chord: 'Mod+Shift+Right', action: 'column-move-right' },
+      { id: 'kb-mu', chord: 'Mod+Shift+Up', action: 'window-move-up' },
+      { id: 'kb-md', chord: 'Mod+Shift+Down', action: 'window-move-down' },
+      { id: 'kb-cl', chord: 'Mod+Comma', action: 'window-consume-left' },
+      { id: 'kb-cr', chord: 'Mod+Period', action: 'window-consume-right' },
+      { id: 'kb-width', chord: 'Mod+R', action: 'window-cycle-primary-extent' },
+      { id: 'kb-full', chord: 'Mod+F', action: 'window-toggle-fullscreen' },
+      { id: 'kb-float', chord: 'Mod+T', action: 'window-toggle-floating' },
+      { id: 'kb-pin', chord: 'Mod+P', action: 'window-toggle-pinned' },
+      { id: 'kb-tabs', chord: 'Mod+W', action: 'column-toggle-tabbed' },
+      { id: 'kb-overview', chord: 'Mod+O', action: 'overview-toggle' },
+      { id: 'kb-scratch', chord: 'Mod+Space', action: 'scratchpad-toggle' },
+      { id: 'kb-layout', chord: 'Mod+Tab', action: 'workspace-set-layout toggle scrolling master' },
+      { id: 'kb-files', chord: 'Mod+E', action: 'spawn luciole' },
+      { id: 'kb-cc', chord: 'Mod+Shift+C', action: 'spawn noctalia msg panel-toggle control-center' },
+      { id: 'kb-settings', chord: 'Mod+I', action: 'spawn noctalia msg settings-toggle' },
+      { id: 'kb-clip', chord: 'Mod+V', action: 'spawn noctalia msg panel-toggle clipboard' },
+      { id: 'kb-lock', chord: 'Mod+Shift+L', action: 'spawn noctalia msg session lock' },
       { id: 'kb-vol-up', chord: 'XF86AudioRaiseVolume', action: 'spawn noctalia msg volume-up' },
       { id: 'kb-vol-dn', chord: 'XF86AudioLowerVolume', action: 'spawn noctalia msg volume-down' },
-      { id: 'kb-mute', chord: 'XF86AudioMute', action: 'spawn noctalia msg mute-toggle' },
+      { id: 'kb-mute', chord: 'XF86AudioMute', action: 'spawn noctalia msg volume-mute' },
+      { id: 'kb-mic-mute', chord: 'XF86AudioMicMute', action: 'spawn noctalia msg mic-mute' },
       { id: 'kb-bri-up', chord: 'XF86MonBrightnessUp', action: 'spawn noctalia msg brightness-up' },
       { id: 'kb-bri-dn', chord: 'XF86MonBrightnessDown', action: 'spawn noctalia msg brightness-down' },
-      { id: 'kb-shot', chord: 'Print', action: 'screenshot-output' },
-      { id: 'kb-w1', chord: 'Mod+1', action: 'workspace-switch 1' },
-      { id: 'kb-w2', chord: 'Mod+2', action: 'workspace-switch 2' },
-      { id: 'kb-w3', chord: 'Mod+3', action: 'workspace-switch 3' },
-      { id: 'kb-w4', chord: 'Mod+4', action: 'workspace-switch 4' },
-      { id: 'kb-w5', chord: 'Mod+5', action: 'workspace-switch 5' },
+      { id: 'kb-power', chord: 'XF86PowerOff', action: 'spawn noctalia msg panel-toggle session' },
+      { id: 'kb-shot', chord: 'Print', action: 'spawn noctalia msg screenshot-fullscreen' },
+      { id: 'kb-shot-reg', chord: 'Mod+Print', action: 'spawn noctalia msg screenshot-region' },
+      { id: 'kb-w1', chord: 'Mod+1', action: 'workspace-switch --index 1' },
+      { id: 'kb-w2', chord: 'Mod+2', action: 'workspace-switch --index 2' },
+      { id: 'kb-w3', chord: 'Mod+3', action: 'workspace-switch --index 3' },
+      { id: 'kb-w4', chord: 'Mod+4', action: 'workspace-switch --index 4' },
+      { id: 'kb-w5', chord: 'Mod+5', action: 'workspace-switch --index 5' },
+      { id: 'kb-mw1', chord: 'Mod+Shift+1', action: 'window-move-to-workspace --index 1' },
+      { id: 'kb-mw2', chord: 'Mod+Shift+2', action: 'window-move-to-workspace --index 2' },
+      { id: 'kb-mw3', chord: 'Mod+Shift+3', action: 'window-move-to-workspace --index 3' },
+      { id: 'kb-mw4', chord: 'Mod+Shift+4', action: 'window-move-to-workspace --index 4' },
+      { id: 'kb-mw5', chord: 'Mod+Shift+5', action: 'window-move-to-workspace --index 5' },
     ],
     windowRules: [
       {
@@ -577,6 +618,7 @@ export function parseUmbrielConfig(raw: string): UmbrielConfigModel {
             directScanout: false,
             tearing: false,
             bitDepth: 8,
+            workspaceAxis: 'vertical',
             layoutMode: '',
             wallpaper: model.colors.wallpaper,
           });
@@ -622,7 +664,31 @@ export function parseUmbrielConfig(raw: string): UmbrielConfigModel {
       } else if (key === 'gap' && typeof val === 'number') model.layout.gap = val;
       else if (key === 'extent_presets' && Array.isArray(val)) {
         model.layout.extentPresets = val.map(Number).filter((n) => !Number.isNaN(n) && n > 0 && n <= 1);
-      } else if (key === 'client_maximize') model.layout.clientMaximize = Boolean(val);
+      } else if (key === 'client_maximize') {
+        if (val === 'column' || val === 'edges') {
+          model.layout.clientMaximize = val;
+        } else {
+          model.layout.clientMaximize = val === false ? 'edges' : 'column';
+        }
+      }
+    } else if (activeSection === 'layout.scrolling') {
+      const scrolling = model.layout.scrolling ?? {
+        defaultExtentFraction: 0.82,
+        centerFocused: 'always' as UmbrielCenterFocused,
+        centerUnderfullStrip: true,
+      };
+      if (key === 'default_extent_fraction' && typeof val === 'number') {
+        scrolling.defaultExtentFraction = Math.min(4, Math.max(0.1, val));
+      } else if (
+        key === 'center_focused' &&
+        typeof val === 'string' &&
+        VALID_CENTER_FOCUSED.includes(val as UmbrielCenterFocused)
+      ) {
+        scrolling.centerFocused = val as UmbrielCenterFocused;
+      } else if (key === 'center_underfull_strip') {
+        scrolling.centerUnderfullStrip = Boolean(val);
+      }
+      model.layout.scrolling = scrolling;
     } else if (activeSection === 'appearance') {
       if (key === 'prefer_no_csd') model.appearance.preferNoCsd = Boolean(val);
       else if (key === 'border_width' && typeof val === 'number') model.appearance.borderWidth = val;
@@ -650,8 +716,11 @@ export function parseUmbrielConfig(raw: string): UmbrielConfigModel {
       else if (key === 'unfocused' && typeof val === 'string') model.colors.border.unfocused = val;
       else if (key === 'outer' && typeof val === 'string') model.colors.border.outer = val;
     } else if (activeSection === 'colors.overview') {
-      if (key === 'background' && typeof val === 'string') model.colors.overview.background = val;
-      else if (key === 'accent' && typeof val === 'string') model.colors.overview.accent = val;
+      if ((key === 'background_tint' || key === 'background') && typeof val === 'string') {
+        model.colors.overview.background = val;
+      } else if ((key === 'badge' || key === 'accent') && typeof val === 'string') {
+        model.colors.overview.accent = val;
+      }
     } else if (activeSection === 'animation') {
       if (key === 'enabled') model.animation.enabled = Boolean(val);
     } else if (activeSection.startsWith('animation.')) {
@@ -702,7 +771,9 @@ export function parseUmbrielConfig(raw: string): UmbrielConfigModel {
           } else if (key === 'direct_scanout') out.directScanout = Boolean(val);
           else if (key === 'tearing') out.tearing = Boolean(val);
           else if (key === 'bit_depth' && typeof val === 'number') out.bitDepth = val;
-          else if (key === 'wallpaper' && typeof val === 'string') out.wallpaper = val;
+          else if (key === 'workspace_axis' && typeof val === 'string' && VALID_WORKSPACE_AXES.includes(val as UmbrielWorkspaceAxis)) {
+            out.workspaceAxis = val as UmbrielWorkspaceAxis;
+          } else if (key === 'wallpaper' && typeof val === 'string') out.wallpaper = val;
         }
       }
     } else if (activeSection === 'input') {
@@ -728,7 +799,7 @@ export function parseUmbrielConfig(raw: string): UmbrielConfigModel {
       if (key === 'name' && typeof val === 'string') activeDevice.name = val;
       else if (key === 'tap') activeDevice.tap = Boolean(val);
       else if (key === 'natural_scroll') activeDevice.naturalScroll = Boolean(val);
-      else if (key === 'dwt') activeDevice.dwt = Boolean(val);
+      else if (key === 'disable_while_typing' || key === 'dwt') activeDevice.dwt = Boolean(val);
       else if (key === 'left_handed') activeDevice.leftHanded = Boolean(val);
       else if (key === 'scroll_method' && typeof val === 'string') {
         activeDevice.scrollMethod = val as UmbrielInputDeviceConfig['scrollMethod'];
@@ -772,8 +843,21 @@ export function parseUmbrielConfig(raw: string): UmbrielConfigModel {
       else if (key === 'default_output' && typeof val === 'string') activeRule.defaultOutput = val;
       else if (key === 'default_floating') activeRule.defaultFloating = Boolean(val);
       else if (key === 'default_scratchpad') activeRule.defaultScratchpad = Boolean(val);
-      else if (key === 'default_size' && Array.isArray(val) && val.length >= 2) {
-        activeRule.defaultSize = [Number(val[0]) || 800, Number(val[1]) || 600];
+      else if (
+        key === 'default_floating_size_px' ||
+        key === 'default_floating_size' ||
+        key === 'default_size'
+      ) {
+        if (val && typeof val === 'object' && !Array.isArray(val)) {
+          const sz = val as Record<string, unknown>;
+          const w = Number(sz.width);
+          const h = Number(sz.height);
+          if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) {
+            activeRule.defaultSize = [w, h];
+          }
+        } else if (Array.isArray(val) && val.length >= 2) {
+          activeRule.defaultSize = [Number(val[0]) || 800, Number(val[1]) || 600];
+        }
       } else if (key === 'opacity' && typeof val === 'number') activeRule.opacity = val;
       else if (key === 'border_width' && typeof val === 'number') activeRule.borderWidth = val;
       else if (key === 'corner_radius' && typeof val === 'number') activeRule.cornerRadius = val;
@@ -804,7 +888,9 @@ export function parseUmbrielConfig(raw: string): UmbrielConfigModel {
   }
   const menuBind = model.keybinds.find(
     (k) =>
-      (k.chord.toLowerCase().endsWith('+d') || k.chord.toLowerCase().endsWith('+space')) &&
+      (k.chord.toLowerCase() === 'mod' ||
+        k.chord.toLowerCase().endsWith('+d') ||
+        k.chord.toLowerCase().endsWith('+space')) &&
       k.action.startsWith('spawn ') &&
       /(wofi|fuzzel|rofi|bemenu|tofi|noctalia)/i.test(k.action)
   );
@@ -821,16 +907,31 @@ export function parseUmbrielConfig(raw: string): UmbrielConfigModel {
   return model;
 }
 
+const ANIM_SECTIONS_WITH_STYLE = new Set(['windows_in', 'windows_out', 'workspaces']);
+const ANIM_SECTIONS_WITH_SCALE = new Set(['windows_in', 'windows_out']);
+
 function serializeAnimationTable(sectionName: string, item: UmbrielAnimationItem): string {
   const lines = [
     `[animation.${sectionName}]`,
     `enabled = ${item.enabled}`,
-    `style = ${quoteTomlString(item.style)}`,
   ];
-  if (item.scale !== undefined) lines.push(`scale = ${item.scale}`);
+  if (ANIM_SECTIONS_WITH_STYLE.has(sectionName)) {
+    lines.push(`style = ${quoteTomlString(item.style)}`);
+  }
+  if (ANIM_SECTIONS_WITH_SCALE.has(sectionName) && item.scale !== undefined) {
+    lines.push(`scale = ${item.scale}`);
+  }
   lines.push(`duration_ms = ${Math.round(item.durationMs)}`);
   lines.push(`curve = ${quoteTomlString(item.curve)}`);
   return lines.join('\n');
+}
+
+function formatPositionArray(pos: string): string {
+  const parts = (pos || '0,0')
+    .replace(/[[\]\s]/g, '')
+    .split(',')
+    .map((n) => Math.round(Number(n) || 0));
+  return `[${parts[0] ?? 0}, ${parts[1] ?? 0}]`;
 }
 
 export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
@@ -874,9 +975,21 @@ export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
       `mode = ${quoteTomlString(model.layout.mode)}`,
       `gap = ${Math.max(0, Math.round(model.layout.gap))}`,
       `extent_presets = [${model.layout.extentPresets.join(', ')}]`,
-      `client_maximize = ${model.layout.clientMaximize}`,
+      `client_maximize = ${quoteTomlString(model.layout.clientMaximize)}`,
     ].join('\n')
   );
+
+  if (model.layout.scrolling) {
+    const ext = Math.min(4, Math.max(0.1, Number(model.layout.scrolling.defaultExtentFraction) || 0.82));
+    blocks.push(
+      [
+        '[layout.scrolling]',
+        `default_extent_fraction = ${Number(ext.toFixed(2))}`,
+        `center_focused = ${quoteTomlString(model.layout.scrolling.centerFocused)}`,
+        `center_underfull_strip = ${Boolean(model.layout.scrolling.centerUnderfullStrip)}`,
+      ].join('\n')
+    );
+  }
 
   blocks.push(
     [
@@ -885,7 +998,6 @@ export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
       `border_width = ${Math.max(0, Math.round(model.appearance.borderWidth))}`,
       `outer_border_width = ${Math.max(0, Math.round(model.appearance.outerBorderWidth))}`,
       `corner_radius = ${Math.max(0, Math.round(model.appearance.cornerRadius))}`,
-      `corner_shape = ${quoteTomlString(model.appearance.cornerShape)}`,
     ].join('\n')
   );
 
@@ -925,8 +1037,8 @@ export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
   blocks.push(
     [
       '[colors.overview]',
-      `background = ${quoteTomlString(ensureHexAlpha(model.colors.overview.background, 'CC'))}`,
-      `accent = ${quoteTomlString(ensureHexAlpha(model.colors.overview.accent))}`,
+      `background_tint = ${quoteTomlString(ensureHexAlpha(model.colors.overview.background, 'CC'))}`,
+      `badge = ${quoteTomlString(ensureHexAlpha(model.colors.overview.accent))}`,
     ].join('\n')
   );
 
@@ -954,7 +1066,7 @@ export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
     const outLines = [
       `[output.${formatKeyForToml(out.name)}]`,
       `mode = ${quoteTomlString(modeStr || '1920x1080@60')}`,
-      `position = ${quoteTomlString(out.position || '0,0')}`,
+      `position = ${formatPositionArray(out.position)}`,
       `scale = ${out.scale}`,
       `transform = ${quoteTomlString(out.transform)}`,
       `vrr = ${quoteTomlString(out.vrr)}`,
@@ -962,6 +1074,7 @@ export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
       `direct_scanout = ${out.directScanout}`,
       `tearing = ${out.tearing}`,
       `bit_depth = ${out.bitDepth}`,
+      `workspace_axis = ${quoteTomlString(out.workspaceAxis ?? 'vertical')}`,
     ];
     if (out.layoutMode) {
       outLines.push('');
@@ -974,6 +1087,8 @@ export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
   const inputLines = [
     '[input]',
     `middle_click_paste = ${model.input.middleClickPaste}`,
+    '',
+    '[input.keyboard]',
     `layout = ${quoteTomlString(model.input.keyboard.layout)}`,
     `variant = ${quoteTomlString(model.input.keyboard.variant)}`,
     `options = ${quoteTomlString(model.input.keyboard.options)}`,
@@ -982,8 +1097,6 @@ export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
     inputLines.push(`model = ${quoteTomlString(model.input.keyboard.model)}`);
   }
   inputLines.push(`track_layout = ${quoteTomlString(model.input.keyboard.trackLayout)}`);
-  inputLines.push('');
-  inputLines.push('[input.keyboard]');
   inputLines.push(`numlock_toggle = ${model.input.keyboard.numlockToggle}`);
   inputLines.push(`repeat_delay = ${model.input.keyboard.repeatDelay}`);
   inputLines.push(`repeat_rate = ${model.input.keyboard.repeatRate}`);
@@ -996,7 +1109,7 @@ export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
         `name = ${quoteTomlString(dev.name)}`,
         `tap = ${dev.tap}`,
         `natural_scroll = ${dev.naturalScroll}`,
-        `dwt = ${dev.dwt}`,
+        `disable_while_typing = ${dev.dwt}`,
         `left_handed = ${dev.leftHanded}`,
         `scroll_method = ${quoteTomlString(dev.scrollMethod)}`,
         `click_method = ${quoteTomlString(dev.clickMethod)}`,
@@ -1032,7 +1145,14 @@ export function serializeUmbrielConfig(model: UmbrielConfigModel): string {
     if (rule.defaultWorkspace !== undefined) rLines.push(`default_workspace = ${rule.defaultWorkspace}`);
     if (rule.defaultOutput) rLines.push(`default_output = ${quoteTomlString(rule.defaultOutput)}`);
     if (rule.defaultFloating !== undefined) rLines.push(`default_floating = ${rule.defaultFloating}`);
-    if (rule.defaultSize) rLines.push(`default_size = [${rule.defaultSize[0]}, ${rule.defaultSize[1]}]`);
+    if (rule.defaultSize) {
+      const [w, h] = rule.defaultSize;
+      if (w > 0 && h > 0 && w <= 1 && h <= 1) {
+        rLines.push(`default_floating_size = { width = ${w}, height = ${h} }`);
+      } else {
+        rLines.push(`default_floating_size_px = { width = ${Math.round(w)}, height = ${Math.round(h)} }`);
+      }
+    }
     if (rule.defaultScratchpad !== undefined) rLines.push(`default_scratchpad = ${rule.defaultScratchpad}`);
     if (rule.opacity !== undefined) rLines.push(`opacity = ${rule.opacity}`);
     if (rule.borderWidth !== undefined) rLines.push(`border_width = ${rule.borderWidth}`);
@@ -1191,15 +1311,85 @@ export function validateUmbrielConfig(raw: string): UmbrielDiagnostic[] {
       }
     }
 
-    if (activeSection === 'appearance' && key === 'corner_shape') {
-      if (typeof val !== 'string' || !VALID_CORNER_SHAPES.includes(val as UmbrielCornerShape)) {
+    if (activeSection === 'layout' && key === 'client_maximize') {
+      if (val !== 'column' && val !== 'edges') {
         diagnostics.push({
           line: lineNo,
           column: 1,
-          severity: 'error',
-          message: `Недопустимый corner_shape "${String(val)}". Доступны: smooth, circular.`,
+          severity: 'warning',
+          message: 'layout.client_maximize должен быть "column" или "edges".',
         });
       }
+    }
+
+    if (activeSection === 'layout.scrolling') {
+      if (key === 'default_extent_fraction') {
+        if (typeof val !== 'number' || val < 0.1 || val > 4) {
+          diagnostics.push({
+            line: lineNo,
+            column: 1,
+            severity: 'error',
+            message: 'layout.scrolling.default_extent_fraction должен быть числом от 0.1 до 4.0.',
+          });
+        }
+      } else if (key === 'center_focused') {
+        if (typeof val !== 'string' || !VALID_CENTER_FOCUSED.includes(val as UmbrielCenterFocused)) {
+          diagnostics.push({
+            line: lineNo,
+            column: 1,
+            severity: 'error',
+            message: `Недопустимый center_focused "${String(val)}". Доступны: ${VALID_CENTER_FOCUSED.join(', ')}.`,
+          });
+        }
+      } else if (key === 'expand_single_column') {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'warning',
+          message: 'Параметр expand_single_column удалён из актуальных версий UmbrielWM. Используйте default_extent_fraction + center_focused.',
+        });
+      }
+    }
+
+    if (activeSection === 'appearance' && key === 'corner_shape') {
+      diagnostics.push({
+        line: lineNo,
+        column: 1,
+        severity: 'warning',
+        message: 'Ключ appearance.corner_shape не поддерживается вашей версией Umbriel и игнорируется.',
+      });
+    }
+
+    if (activeSection === 'colors.overview' && (key === 'background' || key === 'accent')) {
+      diagnostics.push({
+        line: lineNo,
+        column: 1,
+        severity: 'warning',
+        message: `В [colors.overview] вместо "${key}" используйте "${key === 'background' ? 'background_tint' : 'badge'}".`,
+      });
+    }
+
+    if (
+      (activeSection === 'animation.windows_move' ||
+        activeSection === 'animation.windows_resize' ||
+        activeSection === 'animation.overview') &&
+      key === 'style'
+    ) {
+      diagnostics.push({
+        line: lineNo,
+        column: 1,
+        severity: 'warning',
+        message: `Ключ style не поддерживается в [${activeSection}].`,
+      });
+    }
+
+    if (activeSection === 'animation.overview' && key === 'scale') {
+      diagnostics.push({
+        line: lineNo,
+        column: 1,
+        severity: 'warning',
+        message: 'Ключ scale не поддерживается в [animation.overview].',
+      });
     }
 
     if (activeSection.startsWith('animation.') && key === 'style') {
@@ -1249,6 +1439,47 @@ export function validateUmbrielConfig(raw: string): UmbrielDiagnostic[] {
           message: `Недопустимый hdr "${val}". Используйте off, auto или on.`,
         });
       }
+      if (
+        key === 'workspace_axis' &&
+        typeof val === 'string' &&
+        !VALID_WORKSPACE_AXES.includes(val as UmbrielWorkspaceAxis)
+      ) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'error',
+          message: `Недопустимый workspace_axis "${val}". Используйте vertical или horizontal.`,
+        });
+      }
+      if (key === 'position' && !(Array.isArray(val) && val.length === 2 && val.every((n) => typeof n === 'number'))) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'warning',
+          message: 'output.*.position должен быть массивом целых чисел, например: position = [0, 0].',
+        });
+      }
+    }
+
+    if (
+      activeSection === 'input' &&
+      (key === 'layout' || key === 'variant' || key === 'options' || key === 'track_layout' || key === 'model')
+    ) {
+      diagnostics.push({
+        line: lineNo,
+        column: 1,
+        severity: 'warning',
+        message: `Ключ "${key}" должен находиться в секции [input.keyboard], а не [input].`,
+      });
+    }
+
+    if (activeSection === 'input.device' && key === 'dwt') {
+      diagnostics.push({
+        line: lineNo,
+        column: 1,
+        severity: 'warning',
+        message: 'В [[input.device]] вместо "dwt" используйте "disable_while_typing".',
+      });
     }
 
     if ((activeSection === 'input' || activeSection === 'input.keyboard') && key === 'track_layout') {
@@ -1282,7 +1513,8 @@ export function validateUmbrielConfig(raw: string): UmbrielDiagnostic[] {
           ? String((val as Record<string, unknown>).action ?? '')
           : '';
 
-      if (/^(spawn|workspace-switch|workspace-set-layout):/.test(actionStr.trim())) {
+      const trimmedAction = actionStr.trim();
+      if (/^(spawn|workspace-switch|workspace-set-layout):/.test(trimmedAction)) {
         diagnostics.push({
           line: lineNo,
           column: 1,
@@ -1290,7 +1522,71 @@ export function validateUmbrielConfig(raw: string): UmbrielDiagnostic[] {
           message: `Устаревший синтаксис с двоеточием "${actionStr}". Используйте пробел, например: "spawn kitty".`,
         });
       }
-      if (!actionStr.trim()) {
+      if (/^spawn\s+noctalia\s+msg\s+mute-toggle\b/.test(trimmedAction)) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'error',
+          message: 'Команды "noctalia msg mute-toggle" не существует. Используйте "noctalia msg volume-mute" (или "mic-mute").',
+        });
+      }
+      if (/^workspace-set-layout\s+cycle\b/.test(trimmedAction)) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'error',
+          message: 'Аргумент "cycle" не поддерживается в workspace-set-layout. Используйте режим (scrolling|dwindle|master|stacking) или "workspace-set-layout toggle scrolling master".',
+        });
+      }
+      if (/dpms\s+(off|on)\b/.test(trimmedAction)) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'error',
+          message: 'Используйте "dpms-off" / "dpms-on" вместо "dpms off/on".',
+        });
+      }
+      if (/umbriel\s+msg\s+get-layout\b/.test(trimmedAction)) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'error',
+          message: 'Команды "umbriel msg get-layout" не существует. Используйте запрос "umbriel workspaces --json".',
+        });
+      }
+      if (/^window-cycle-width\b/.test(trimmedAction)) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'warning',
+          message: 'В вашей версии Umbriel используйте "window-cycle-primary-extent" вместо "window-cycle-width".',
+        });
+      }
+      if (/^window-toggle-pin\b/.test(trimmedAction)) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'warning',
+          message: 'В вашей версии Umbriel используйте "window-toggle-pinned" вместо "window-toggle-pin".',
+        });
+      }
+      if (/^screenshot-output\b/.test(trimmedAction)) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'warning',
+          message: 'Неизвестное действие "screenshot-output". Используйте "spawn noctalia msg screenshot-fullscreen".',
+        });
+      }
+      if (/^screenshot-region\b/.test(trimmedAction)) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'warning',
+          message: 'Неизвестное действие "screenshot-region". Используйте "spawn noctalia msg screenshot-region".',
+        });
+      }
+      if (!trimmedAction) {
         diagnostics.push({
           line: lineNo,
           column: 1,
@@ -1301,6 +1597,22 @@ export function validateUmbrielConfig(raw: string): UmbrielDiagnostic[] {
     }
 
     if (activeSection === 'window_rule') {
+      if (key === 'default_size') {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'warning',
+          message: 'В [[window_rule]] вместо "default_size" используйте "default_floating_size_px = { width = W, height = H }" или "default_floating_size = { width = 0.7, height = 0.7 }".',
+        });
+      }
+      if ((key === 'default_floating_size' || key === 'default_floating_size_px') && Array.isArray(val)) {
+        diagnostics.push({
+          line: lineNo,
+          column: 1,
+          severity: 'warning',
+          message: `В [[window_rule]] "${key}" ожидает таблицу { width = ..., height = ... }, а не массив [W, H]. Для пикселей используйте default_floating_size_px = { width = W, height = H }.`,
+        });
+      }
       if (key === 'match' || key.startsWith('match.')) {
         currentRuleHasMatch = true;
       }
@@ -1311,3 +1623,39 @@ export function validateUmbrielConfig(raw: string): UmbrielDiagnostic[] {
 
   return diagnostics;
 }
+
+/**
+ * Upgrades legacy UmbrielWM keybind action names and array-style window_rule
+ * floating sizes stored in older configs to valid current syntax.
+ */
+export function migrateLegacyUmbrielConfig(raw: string): string {
+  return raw
+    .replace(
+      /^(\s*"[^"]+"\s*=\s*")window-cycle-width\b/gm,
+      '$1window-cycle-primary-extent'
+    )
+    .replace(
+      /^(\s*"[^"]+"\s*=\s*")window-toggle-pin(?!ned)\b/gm,
+      '$1window-toggle-pinned'
+    )
+    .replace(
+      /^(\s*"[^"]+"\s*=\s*")screenshot-output(".*)$/gm,
+      '$1spawn noctalia msg screenshot-fullscreen$2'
+    )
+    .replace(
+      /^(\s*"[^"]+"\s*=\s*")screenshot-region(".*)$/gm,
+      '$1spawn noctalia msg screenshot-region$2'
+    )
+    .replace(
+      /^(\s*)(?:default_floating_size|default_size)\s*=\s*\[\s*([0-9.]+)\s*,\s*([0-9.]+)\s*\]/gm,
+      (_, indent: string, wStr: string, hStr: string) => {
+        const w = Number(wStr);
+        const h = Number(hStr);
+        if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0 && w <= 1 && h <= 1) {
+          return `${indent}default_floating_size = { width = ${w}, height = ${h} }`;
+        }
+        return `${indent}default_floating_size_px = { width = ${Math.round(w) || 800}, height = ${Math.round(h) || 600} }`;
+      }
+    );
+}
+

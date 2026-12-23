@@ -12,6 +12,8 @@ export type UmbrielTransform =
   | 'flipped-270';
 export type UmbrielVrrMode = 'off' | 'on' | 'fullscreen';
 export type UmbrielHdrMode = 'off' | 'auto' | 'on';
+export type UmbrielWorkspaceAxis = 'vertical' | 'horizontal';
+export type UmbrielCenterFocused = 'never' | 'always' | 'on_overflow';
 
 export interface UmbrielShadowConfig {
   enabled: boolean;
@@ -52,6 +54,7 @@ export interface UmbrielOutputConfig {
   directScanout: boolean;
   tearing: boolean;
   bitDepth: number;
+  workspaceAxis?: UmbrielWorkspaceAxis;
   layoutMode?: UmbrielLayoutMode | '';
   wallpaper?: string;
 }
@@ -121,7 +124,12 @@ export interface UmbrielConfigModel {
     mode: UmbrielLayoutMode;
     gap: number;
     extentPresets: number[];
-    clientMaximize: boolean;
+    clientMaximize: 'column' | 'edges';
+    scrolling?: {
+      defaultExtentFraction: number;
+      centerFocused: UmbrielCenterFocused;
+      centerUnderfullStrip: boolean;
+    };
   };
   appearance: {
     preferNoCsd: boolean;

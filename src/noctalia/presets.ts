@@ -18,6 +18,7 @@ export const NOCTALIA_BAR_WIDGETS: Array<{
   { id: 'temp', label: 'temp', descRu: 'Температура CPU/GPU', descEn: 'CPU/GPU temperature' },
   { id: 'cpu', label: 'cpu', descRu: 'Загрузка CPU', descEn: 'CPU usage monitor' },
   { id: 'memory', label: 'memory', descRu: 'Использование RAM', descEn: 'RAM usage monitor' },
+  { id: 'net_rx', label: 'net_rx', descRu: 'Скорость загрузки (sysmon)', descEn: 'Download speed (sysmon)' },
   { id: 'session', label: 'session', descRu: 'Меню сессии и питания', descEn: 'Session & power menu' },
   { id: 'spacer_1', label: 'spacer_1', descRu: 'Гибкий отступ', descEn: 'Flexible spacer' },
 ];
@@ -28,16 +29,20 @@ export const NOCTALIA_IPC_KEYBINDS: Array<{
   ru: string;
   en: string;
 }> = [
-  { chord: 'Mod+Space', action: 'spawn noctalia msg panel-toggle launcher', ru: 'Лаунчер Noctalia', en: 'Noctalia launcher' },
+  { chord: 'Mod', action: 'spawn noctalia msg panel-toggle launcher', ru: 'Лаунчер Noctalia', en: 'Noctalia launcher' },
   { chord: 'Mod+Shift+C', action: 'spawn noctalia msg panel-toggle control-center', ru: 'Центр управления', en: 'Control Center' },
-  { chord: 'Mod+Shift+S', action: 'spawn noctalia msg settings-toggle', ru: 'Настройки Noctalia', en: 'Noctalia settings' },
+  { chord: 'Mod+I', action: 'spawn noctalia msg settings-toggle', ru: 'Настройки Noctalia', en: 'Noctalia settings' },
   { chord: 'Mod+V', action: 'spawn noctalia msg panel-toggle clipboard', ru: 'Буфер обмена', en: 'Clipboard history' },
+  { chord: 'Mod+Shift+V', action: 'spawn noctalia msg clipboard-clear', ru: 'Очистить буфер', en: 'Clear clipboard history' },
   { chord: 'Mod+Shift+L', action: 'spawn noctalia msg session lock', ru: 'Блокировка экрана', en: 'Lock session' },
+  { chord: 'Mod+Shift+N', action: 'spawn noctalia msg nightlight-toggle', ru: 'Ночной свет', en: 'Night light toggle' },
   { chord: 'XF86AudioRaiseVolume', action: 'spawn noctalia msg volume-up', ru: 'Громче', en: 'Volume up' },
   { chord: 'XF86AudioLowerVolume', action: 'spawn noctalia msg volume-down', ru: 'Тише', en: 'Volume down' },
-  { chord: 'XF86AudioMute', action: 'spawn noctalia msg mute-toggle', ru: 'Без звука', en: 'Mute toggle' },
+  { chord: 'XF86AudioMute', action: 'spawn noctalia msg volume-mute', ru: 'Без звука', en: 'Mute toggle' },
+  { chord: 'XF86AudioMicMute', action: 'spawn noctalia msg mic-mute', ru: 'Микрофон', en: 'Mic mute' },
   { chord: 'XF86MonBrightnessUp', action: 'spawn noctalia msg brightness-up', ru: 'Яркость +', en: 'Brightness up' },
   { chord: 'XF86MonBrightnessDown', action: 'spawn noctalia msg brightness-down', ru: 'Яркость -', en: 'Brightness down' },
+  { chord: 'XF86PowerOff', action: 'spawn noctalia msg panel-toggle session', ru: 'Меню питания (кнопка питания)', en: 'Power menu (power button)' },
 ];
 
 export interface NoctaliaPalettePreset {
@@ -167,5 +172,19 @@ export const NOCTALIA_PALETTE_PRESETS: Record<string, NoctaliaPalettePreset> = {
     onError: '#FFFFFF',
     surface: '#F5F5F7',
     onSurface: '#1D1D1F',
+  },
+  'macos-forest': {
+    mode: 'dark',
+    builtin: 'MacOS Forest',
+    primary: '#94AE9B',
+    onPrimary: '#0F1712',
+    secondary: '#C4CEBF',
+    onSecondary: '#141C16',
+    tertiary: '#6E8C76',
+    onTertiary: '#0F1611',
+    error: '#CF8378',
+    onError: '#19100E',
+    surface: '#141C16',
+    onSurface: '#DCE3DC',
   },
 };

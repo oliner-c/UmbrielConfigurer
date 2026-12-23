@@ -5,12 +5,15 @@ export type NoctaliaControlCenterSidebar = 'full' | 'compact' | 'none';
 export type NoctaliaNotificationLayer = 'overlay' | 'top';
 export type LucioleViewMode = 'grid' | 'list' | 'miller';
 export type LucioleThemeMode = 'auto' | 'dark' | 'light';
+export type LucioleSortBy = 'name' | 'size' | 'modified';
 export type GreeterPosition =
   | 'bottom-right'
   | 'bottom-left'
   | 'top-left'
   | 'top-right'
   | 'hidden';
+
+export type NoctaliaDockLayer = 'overlay' | 'top';
 
 export interface NoctaliaCapsuleGroup {
   id: string;
@@ -57,6 +60,14 @@ export interface NoctaliaConfigModel {
   dock: {
     enabled: boolean;
     position: NoctaliaDockPosition;
+    layer: NoctaliaDockLayer;
+    reserveSpace: boolean;
+    autoHide: boolean;
+    smartAutoHide: boolean;
+    autoHideRevealDelayMs: number;
+    marginEdge: number;
+    concaveEdgeCorners: boolean;
+    borderWidth: number;
     iconSize: number;
     iconShadow: boolean;
     backgroundOpacity: number;
@@ -87,6 +98,12 @@ export interface LucioleConfigModel {
   browser: {
     viewMode: LucioleViewMode;
     showHidden: boolean;
+    sortBy: LucioleSortBy;
+    directoriesFirst: boolean;
+    hiddenLast: boolean;
+    useSsd: boolean;
+    showFolderInTitle: boolean;
+    reduceAnimations: boolean;
   };
   appearance: {
     theme: LucioleThemeMode;

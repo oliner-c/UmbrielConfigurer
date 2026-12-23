@@ -11,9 +11,6 @@ import {
   generateMakoConfig,
   generateNvimInitLua,
   generateSattyToml,
-  generateSwaylockConfig,
-  generateSwayncConfigJson,
-  generateSwayncStyleCss,
   generateWofiConfig,
   generateWofiCss,
   generateYaziThemeToml,
@@ -41,7 +38,7 @@ interface AppConfigSectionProps {
 }
 
 const inputClass =
-  'w-full px-3 py-2 text-xs font-mono bg-[#090D14] border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:border-sky-400 transition-colors';
+  'w-full px-3 py-2 text-xs font-mono bg-container border border-outline rounded-lg text-slate-100 focus:outline-none focus:border-sky-400 transition-colors';
 const labelClass = 'block text-xs font-medium text-slate-300 mb-1.5';
 
 export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
@@ -55,7 +52,6 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
   lang = 'ru',
 }) => {
   const [wofiTab, setWofiTab] = useState<'style' | 'config'>('style');
-  const [swayncTab, setSwayncTab] = useState<'style' | 'config'>('style');
   const [copiedAppConfig, setCopiedAppConfig] = useState(false);
 
   const copyConfigText = async (text: string) => {
@@ -108,14 +104,14 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
   );
 
   const renderConfigOutput = (pathHint: string, downloadName: string, content: string) => (
-    <div className="border border-slate-800 rounded-lg overflow-hidden bg-[#090D14]">
-      <div className="px-3 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-[#0B0F17]">
+    <div className="border border-outline rounded-lg overflow-hidden bg-container">
+      <div className="px-3 py-2 border-b border-outline flex flex-wrap items-center justify-between gap-2 bg-canvas">
         <span className="font-mono text-xs text-slate-300">{pathHint}</span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => copyConfigText(content)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-outline-strong text-on-surface/85 hover:text-on-surface hover:bg-highest transition-colors"
           >
             {copiedAppConfig ? (
               <>
@@ -132,7 +128,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
           <button
             type="button"
             onClick={() => downloadConfigText(downloadName, content)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-outline-strong text-on-surface/85 hover:text-on-surface hover:bg-highest transition-colors"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{tr(lang, 'Скачать', 'Download')}</span>
@@ -168,7 +164,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
                 ? tr(lang, 'Kitty — GPU-терминал', 'Kitty GPU Terminal')
                 : tr(lang, 'Foot — Wayland-терминал', 'Foot Wayland Terminal')}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-muted mt-0.5">
               {tr(
                 lang,
                 `Шрифт (${palette.fontFamily} ${palette.fontSize}pt) и палитра наследуются из темы Umbriel + Waybar.`,
@@ -447,7 +443,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
                 ? tr(lang, 'Wofi — меню запуска приложений', 'Wofi Application Launcher')
                 : tr(lang, 'Fuzzel — Wayland-лаунчер', 'Fuzzel Wayland Launcher')}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-muted mt-0.5">
               {tr(
                 lang,
                 'Геометрия, колонки, иконки и цвета синхронизированы с Waybar и UmbrielWM.',
@@ -722,14 +718,14 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
         </div>
 
         {isWofi && (
-          <div className="flex items-center gap-1 p-1 bg-[#090D14] border border-slate-800 rounded-lg w-fit">
+          <div className="flex items-center gap-1 p-1 bg-container border border-outline rounded-lg w-fit">
             <button
               type="button"
               onClick={() => setWofiTab('style')}
-              className={`px-3 py-1 text-xs rounded transition-colors ${
+              className={`px-3 py-1 text-xs rounded-lg transition-colors ${
                 wofiTab === 'style'
-                  ? 'bg-slate-800 text-sky-300 font-medium'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-primary/15 text-primary font-medium'
+                  : 'text-on-muted hover:text-on-surface'
               }`}
             >
               wofi/style.css
@@ -737,10 +733,10 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
             <button
               type="button"
               onClick={() => setWofiTab('config')}
-              className={`px-3 py-1 text-xs rounded transition-colors ${
+              className={`px-3 py-1 text-xs rounded-lg transition-colors ${
                 wofiTab === 'config'
-                  ? 'bg-slate-800 text-sky-300 font-medium'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-primary/15 text-primary font-medium'
+                  : 'text-on-muted hover:text-on-surface'
               }`}
             >
               wofi/config
@@ -764,7 +760,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
             <h2 className="text-base font-semibold text-slate-100">
               {tr(lang, 'Mako — уведомления Wayland', 'Mako Wayland Notifications')}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-muted mt-0.5">
               {tr(
                 lang,
                 'Позиция на экране, таймаут, лимит уведомлений и цвета под тему панели.',
@@ -956,437 +952,6 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
     );
   }
 
-  if (section === 'app-swaylock') {
-    const generated = generateSwaylockConfig(palette, ecosystem);
-    return (
-      <div key={section} className="p-3.5 sm:p-5 space-y-5 overflow-y-auto h-full">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-slate-100">
-              {tr(lang, 'Swaylock — экран блокировки', 'Swaylock Screen Locker')}
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              {tr(
-                lang,
-                'Размеры кольца индикатора, эффекты (для swaylock-effects) и цветовая схема.',
-                'Indicator ring geometry, blur/clock flags (for swaylock-effects), and unified palette.'
-              )}
-            </p>
-          </div>
-          <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-[#090D14] text-xs text-slate-200 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={ecosystem.includeSwaylock}
-              onChange={(e) =>
-                onUpdateEcosystem((prev) => ({ ...prev, includeSwaylock: e.target.checked }))
-              }
-              className="accent-sky-400"
-            />
-            <span>{tr(lang, 'Включать в экспорт', 'Include in export')}</span>
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="space-y-1.5">
-            <label htmlFor="app-lock-radius" className="block text-xs font-medium text-slate-300">
-              {tr(lang, 'Радиус кольца (px)', 'Ring Radius (px)')}
-            </label>
-            <SmartInput
-              id="app-lock-radius"
-              type="number"
-              min={40}
-              max={180}
-              step={5}
-              compact
-              lang={lang}
-              value={ecosystem.swaylockRadius ?? 90}
-              placeholder="90"
-              options={['60', '80', '90', '100', '120', '140']}
-              onCommit={(raw) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  swaylockRadius: Math.max(40, Number(raw) || 90),
-                }))
-              }
-              onAutoDetect={() => 90}
-              className={inputClass}
-            />
-            <input
-              aria-label={tr(lang, 'Ползунок радиуса кольца', 'Ring radius slider')}
-              type="range"
-              min={50}
-              max={150}
-              value={ecosystem.swaylockRadius ?? 90}
-              onChange={(e) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  swaylockRadius: Number(e.target.value),
-                }))
-              }
-              className="w-full accent-sky-400"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="app-lock-thick" className="block text-xs font-medium text-slate-300">
-              {tr(lang, 'Толщина кольца (px)', 'Ring Thickness (px)')}
-            </label>
-            <SmartInput
-              id="app-lock-thick"
-              type="number"
-              min={2}
-              max={24}
-              compact
-              lang={lang}
-              value={ecosystem.swaylockThickness ?? 8}
-              placeholder="8"
-              options={['4', '6', '8', '10', '12', '16']}
-              onCommit={(raw) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  swaylockThickness: Math.max(2, Number(raw) || 8),
-                }))
-              }
-              onAutoDetect={() => 8}
-              className={inputClass}
-            />
-            <input
-              aria-label={tr(lang, 'Ползунок толщины кольца', 'Ring thickness slider')}
-              type="range"
-              min={3}
-              max={20}
-              value={ecosystem.swaylockThickness ?? 8}
-              onChange={(e) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  swaylockThickness: Number(e.target.value),
-                }))
-              }
-              className="w-full accent-sky-400"
-            />
-          </div>
-
-          {colorModeControl}
-
-          <div>
-            <label htmlFor="app-lock-blur" className={labelClass}>
-              {tr(lang, 'Размытие (swaylock-effects)', 'Effect Blur (swaylock-effects)')}
-            </label>
-            <SmartInput
-              id="app-lock-blur"
-              type="text"
-              allowEmpty
-              lang={lang}
-              placeholder={tr(lang, 'Радиусxпроходы, напр.: 7x5', 'Radiusxpasses, e.g. 7x5')}
-              value={ecosystem.swaylockEffectBlur ?? ''}
-              options={[
-                { value: '', label: tr(lang, 'без размытия', 'no blur') },
-                '5x3',
-                '7x5',
-                '10x5',
-                '12x6',
-              ]}
-              onCommit={(raw) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  swaylockEffectBlur: raw,
-                }))
-              }
-              onAutoDetect={() => '7x5'}
-              className={inputClass}
-            />
-          </div>
-
-          <div className="flex items-end pb-1 sm:col-span-2">
-            <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={ecosystem.swaylockShowClock ?? false}
-                onChange={(e) =>
-                  onUpdateEcosystem((prev) => ({
-                    ...prev,
-                    swaylockShowClock: e.target.checked,
-                  }))
-                }
-                className="accent-sky-400"
-              />
-              <span>
-                {tr(
-                  lang,
-                  'Показывать часы внутри кольца (clock для swaylock-effects)',
-                  'Show clock inside ring (clock flag for swaylock-effects)'
-                )}
-              </span>
-            </label>
-          </div>
-        </div>
-
-        {renderConfigOutput('~/.config/swaylock/config', 'swaylock-config', generated)}
-      </div>
-    );
-  }
-
-  if (section === 'app-swaync') {
-    const hasSwayncExec = umbriel.general.autostart.some((cmd) => cmd.includes('swaync'));
-    const isPrimaryNotify = ecosystem.notifyApp === 'swaync';
-    const generated =
-      swayncTab === 'style'
-        ? generateSwayncStyleCss(palette, ecosystem)
-        : generateSwayncConfigJson(ecosystem);
-    const pathHint =
-      swayncTab === 'style' ? '~/.config/swaync/style.css' : '~/.config/swaync/config.json';
-    const downloadName = swayncTab === 'style' ? 'swaync-style.css' : 'swaync-config.json';
-
-    return (
-      <div key={section} className="p-3.5 sm:p-5 space-y-5 overflow-y-auto h-full">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-slate-100">
-              {tr(lang, 'SwayNC — центр уведомлений', 'SwayNC Notification Center')}
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              {tr(
-                lang,
-                'Позиция панели уведомлений, ширина карточек, таймаут и стили CSS под тему Umbriel + Waybar.',
-                'Panel anchor, card widths, timeout, and CSS styles synced with Umbriel + Waybar.'
-              )}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              onUpdateEcosystem((prev) => ({ ...prev, notifyApp: 'swaync' }));
-              if (!hasSwayncExec) {
-                onUpdateUmbriel((prev) => ({
-                  ...prev,
-                  general: {
-                    ...prev.general,
-                    autostart: [...prev.general.autostart, 'swaync'],
-                  },
-                }));
-              }
-            }}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
-              isPrimaryNotify && hasSwayncExec
-                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                : 'border-sky-400/50 bg-sky-400/15 text-sky-300 hover:bg-sky-400/25'
-            }`}
-          >
-            {isPrimaryNotify && hasSwayncExec
-              ? tr(lang, 'Основной демон (swaync)', 'Active notifier (swaync)')
-              : tr(lang, 'Сделать основным + autostart', 'Set active + autostart')}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label htmlFor="app-swaync-posx" className={labelClass}>
-              {tr(lang, 'Горизонталь (positionX)', 'Horizontal Anchor (positionX)')}
-            </label>
-            <SmartInput
-              id="app-swaync-posx"
-              type="text"
-              compact
-              lang={lang}
-              value={ecosystem.swayncPositionX ?? 'right'}
-              placeholder="right"
-              options={[
-                { value: 'right', label: tr(lang, 'справа', 'right') },
-                { value: 'left', label: tr(lang, 'слева', 'left') },
-                { value: 'center', label: tr(lang, 'по центру', 'center') },
-              ]}
-              onCommit={(raw) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  swayncPositionX: (raw.trim() || 'right') as EcosystemSettings['swayncPositionX'],
-                }))
-              }
-              onAutoDetect={() => 'right'}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="app-swaync-posy" className={labelClass}>
-              {tr(lang, 'Вертикаль (positionY)', 'Vertical Anchor (positionY)')}
-            </label>
-            <SmartInput
-              id="app-swaync-posy"
-              type="text"
-              compact
-              lang={lang}
-              value={ecosystem.swayncPositionY ?? 'top'}
-              placeholder="top"
-              options={[
-                { value: 'top', label: tr(lang, 'сверху', 'top') },
-                { value: 'bottom', label: tr(lang, 'снизу', 'bottom') },
-              ]}
-              onCommit={(raw) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  swayncPositionY: (raw.trim() || 'top') as EcosystemSettings['swayncPositionY'],
-                }))
-              }
-              onAutoDetect={() => 'top'}
-              className={inputClass}
-            />
-          </div>
-
-          {colorModeControl}
-
-          <div>
-            <label htmlFor="app-swaync-cc-width" className={labelClass}>
-              {tr(lang, 'Ширина центра (px)', 'Control Center Width (px)')}
-            </label>
-            <SmartInput
-              id="app-swaync-cc-width"
-              type="number"
-              min={280}
-              max={640}
-              step={10}
-              compact
-              lang={lang}
-              value={ecosystem.swayncControlCenterWidth ?? 420}
-              placeholder="420"
-              options={['360', '400', '420', '480', '540']}
-              onCommit={(raw) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  swayncControlCenterWidth: Math.max(280, Number(raw) || 420),
-                }))
-              }
-              onAutoDetect={() => 420}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="app-swaync-notif-width" className={labelClass}>
-              {tr(lang, 'Ширина всплытия (px)', 'Notification Width (px)')}
-            </label>
-            <SmartInput
-              id="app-swaync-notif-width"
-              type="number"
-              min={240}
-              max={600}
-              step={10}
-              compact
-              lang={lang}
-              value={ecosystem.swayncNotificationWidth ?? 380}
-              placeholder="380"
-              options={['320', '360', '380', '420', '480']}
-              onCommit={(raw) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  swayncNotificationWidth: Math.max(240, Number(raw) || 380),
-                }))
-              }
-              onAutoDetect={() => 380}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="app-swaync-timeout" className={labelClass}>
-              {tr(lang, 'Таймаут скрытия (мс)', 'Timeout (ms)')}
-            </label>
-            <SmartInput
-              id="app-swaync-timeout"
-              type="number"
-              min={1000}
-              max={30000}
-              step={500}
-              compact
-              lang={lang}
-              value={ecosystem.makoTimeout ?? 5000}
-              placeholder="5000"
-              options={[
-                { value: '3000', label: '3s' },
-                { value: '5000', label: '5s' },
-                { value: '8000', label: '8s' },
-                { value: '10000', label: '10s' },
-              ]}
-              onCommit={(raw) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  makoTimeout: Math.max(1000, Number(raw) || 5000),
-                }))
-              }
-              onAutoDetect={() => 5000}
-              className={inputClass}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="app-swaync-radius" className="block text-xs font-medium text-slate-300">
-              {tr(lang, 'Скругление (px)', 'Corner Radius (px)')}
-            </label>
-            <SmartInput
-              id="app-swaync-radius"
-              type="number"
-              min={0}
-              max={24}
-              compact
-              lang={lang}
-              value={ecosystem.uiCornerRadius}
-              placeholder="12"
-              options={['0', '4', '8', '12', '16', '20']}
-              onCommit={(raw) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  uiCornerRadius: Math.max(0, Number(raw) || 0),
-                }))
-              }
-              onAutoDetect={() => 12}
-              className={inputClass}
-            />
-            <input
-              aria-label={tr(lang, 'Ползунок скругления SwayNC', 'SwayNC corner radius slider')}
-              type="range"
-              min={0}
-              max={24}
-              value={ecosystem.uiCornerRadius}
-              onChange={(e) =>
-                onUpdateEcosystem((prev) => ({
-                  ...prev,
-                  uiCornerRadius: Number(e.target.value),
-                }))
-              }
-              className="w-full accent-sky-400"
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1 p-1 bg-[#090D14] border border-slate-800 rounded-lg w-fit">
-          <button
-            type="button"
-            onClick={() => setSwayncTab('style')}
-            className={`px-3 py-1 text-xs rounded transition-colors ${
-              swayncTab === 'style'
-                ? 'bg-slate-800 text-sky-300 font-medium'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            swaync/style.css
-          </button>
-          <button
-            type="button"
-            onClick={() => setSwayncTab('config')}
-            className={`px-3 py-1 text-xs rounded transition-colors ${
-              swayncTab === 'config'
-                ? 'bg-slate-800 text-sky-300 font-medium'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            swaync/config.json
-          </button>
-        </div>
-
-        {renderConfigOutput(pathHint, downloadName, generated)}
-      </div>
-    );
-  }
-
   if (section === 'app-satty') {
     const generated = generateSattyToml(palette, ecosystem);
     return (
@@ -1396,7 +961,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
             <h2 className="text-base font-semibold text-slate-100">
               {tr(lang, 'Satty — редактор и аннотация скриншотов', 'Satty Screenshot Annotator')}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-muted mt-0.5">
               {tr(
                 lang,
                 'Начальный инструмент, скругление, палитра маркеров из темы и шаблон сохранения PNG.',
@@ -1404,7 +969,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
               )}
             </p>
           </div>
-          <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-[#090D14] text-xs text-slate-200 cursor-pointer">
+          <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline bg-container text-xs text-slate-200 cursor-pointer">
             <input
               type="checkbox"
               checked={ecosystem.includeSatty ?? true}
@@ -1575,7 +1140,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
             <h2 className="text-base font-semibold text-slate-100">
               {tr(lang, 'Yazi — консольный файловый менеджер', 'Yazi Terminal File Manager')}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-muted mt-0.5">
               {tr(
                 lang,
                 'Цветовая схема вкладок, выделений и рамок Yazi, синхронизированная с палитрой Umbriel + Waybar.',
@@ -1583,7 +1148,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
               )}
             </p>
           </div>
-          <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-[#090D14] text-xs text-slate-200 cursor-pointer">
+          <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline bg-container text-xs text-slate-200 cursor-pointer">
             <input
               type="checkbox"
               checked={ecosystem.includeYazi ?? true}
@@ -1690,7 +1255,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
             <h2 className="text-base font-semibold text-slate-100">
               {tr(lang, 'NeoVim — текстовый редактор', 'NeoVim Text Editor')}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-muted mt-0.5">
               {tr(
                 lang,
                 'Нативный init.lua: leader-клавиша, табуляция, нумерация строк, буфер Wayland и цветовая палитра Umbriel + Waybar.',
@@ -1698,7 +1263,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
               )}
             </p>
           </div>
-          <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-[#090D14] text-xs text-slate-200 cursor-pointer">
+          <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline bg-container text-xs text-slate-200 cursor-pointer">
             <input
               type="checkbox"
               checked={ecosystem.includeNvim ?? true}
@@ -1920,7 +1485,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
           <h2 className="text-base font-semibold text-slate-100">
             GTK 3/4 (Thunar, Pavucontrol, Blueman)
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-on-muted mt-0.5">
             {tr(
               lang,
               'Единая тема окон, иконок, размера курсора, скроллинга и анимаций для GTK-программ.',
@@ -1928,7 +1493,7 @@ export const AppConfigSection: React.FC<AppConfigSectionProps> = ({
             )}
           </p>
         </div>
-        <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-[#090D14] text-xs text-slate-200 cursor-pointer">
+        <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline bg-container text-xs text-slate-200 cursor-pointer">
           <input
             type="checkbox"
             checked={ecosystem.includeGtk}

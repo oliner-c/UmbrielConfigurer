@@ -1,12 +1,14 @@
 import {
   GreeterPosition,
   LucioleConfigModel,
+  LucioleSortBy,
   LucioleThemeMode,
   LucioleViewMode,
   NoctaliaCapsuleGroup,
   NoctaliaConfigModel,
   NoctaliaControlCenterSidebar,
   NoctaliaDiagnostic,
+  NoctaliaDockLayer,
   NoctaliaDockPosition,
   NoctaliaGreeterConfigModel,
   NoctaliaNotificationFilter,
@@ -80,7 +82,7 @@ export function createDefaultNoctaliaModel(): NoctaliaConfigModel {
       avatarPath: '~/.face.icon',
       polkitAgent: true,
       launchAppsAsSystemdServices: true,
-      timeFormat: '{:%H:%M}',
+      timeFormat: '{:%I:%M %p}',
       dateFormat: '%A, %x',
     },
     theme: {
@@ -102,7 +104,7 @@ export function createDefaultNoctaliaModel(): NoctaliaConfigModel {
       capsuleGroups: [
         {
           id: 'g1',
-          members: ['temp', 'cpu', 'memory'],
+          members: ['temp', 'cpu', 'memory', 'net_rx'],
           fill: 'on_secondary',
           padding: 6.0,
         },
@@ -111,11 +113,19 @@ export function createDefaultNoctaliaModel(): NoctaliaConfigModel {
     dock: {
       enabled: true,
       position: 'bottom',
+      layer: 'overlay',
+      reserveSpace: false,
+      autoHide: false,
+      smartAutoHide: true,
+      autoHideRevealDelayMs: 120,
+      marginEdge: 10,
+      concaveEdgeCorners: false,
+      borderWidth: 1.0,
       iconSize: 48,
-      iconShadow: false,
-      backgroundOpacity: 0.88,
+      iconShadow: true,
+      backgroundOpacity: 0.84,
       compositorBlur: true,
-      radius: 16,
+      radius: 999,
       showRunning: true,
     },
     controlCenter: {
@@ -188,11 +198,38 @@ export function serializeNoctaliaConfig(m: NoctaliaConfigModel): string {
     );
   }
 
+  const usesNetRx =
+    m.bar.start.includes('net_rx') ||
+    m.bar.center.includes('net_rx') ||
+    m.bar.end.includes('net_rx') ||
+    m.bar.capsuleGroups.some((g) => g.members.includes('net_rx'));
+
+  if (usesNetRx) {
+    lines.push(
+      '',
+      '[widget.net_rx]',
+      'type = "sysmon"',
+      'stat = "net_rx"',
+      'interface = ""',
+      'network_speed_unit = "auto"',
+      'network_speed_compact = true',
+      'network_speed_decimal_places = 1'
+    );
+  }
+
   lines.push(
     '',
     '[dock]',
     `enabled = ${m.dock.enabled}`,
     `position = ${quote(m.dock.position)}`,
+    `layer = ${quote(m.dock.layer)}`,
+    `reserve_space = ${m.dock.reserveSpace}`,
+    `auto_hide = ${m.dock.autoHide}`,
+    `smart_auto_hide = ${m.dock.smartAutoHide}`,
+    `auto_hide_reveal_delay_ms = ${m.dock.autoHideRevealDelayMs}`,
+    `margin_edge = ${m.dock.marginEdge}`,
+    `concave_edge_corners = ${m.dock.concaveEdgeCorners}`,
+    `border_width = ${m.dock.borderWidth.toFixed(1)}`,
     `icon_size = ${m.dock.iconSize}`,
     `icon_shadow = ${m.dock.iconShadow}`,
     `background_opacity = ${m.dock.backgroundOpacity.toFixed(2)}`,
@@ -229,7 +266,7 @@ export function serializeNoctaliaConfig(m: NoctaliaConfigModel): string {
     '',
     '[lockscreen_widgets]',
     `enabled = ${m.lockscreenWidgets.enabled}`,
-    `widgets = [${m.lockscreenWidgets.widgets.map(quote).join(', ')}]`,
+    '# Arrange widgets interactively in Noctalia Settings -> Lockscreen (uses widget_order + [lockscreen_widgets.widget.<id>])',
     ''
   );
 
@@ -316,6 +353,18 @@ export function parseNoctaliaConfig(raw: string): NoctaliaConfigModel {
       if (key === 'enabled') m.dock.enabled = bool;
       else if (key === 'position' && ['bottom', 'top', 'left', 'right'].includes(str)) {
         m.dock.position = str as NoctaliaDockPosition;
+      } else if (key === 'layer' && ['overlay', 'top'].includes(str)) {
+        m.dock.layer = str as NoctaliaDockLayer;
+      } else if (key === 'reserve_space') m.dock.reserveSpace = bool;
+      else if (key === 'auto_hide') m.dock.autoHide = bool;
+      else if (key === 'smart_auto_hide') m.dock.smartAutoHide = bool;
+      else if (key === 'auto_hide_reveal_delay_ms' && Number.isFinite(num)) {
+        m.dock.autoHideRevealDelayMs = Math.min(2000, Math.max(0, Math.round(num)));
+      } else if (key === 'margin_edge' && Number.isFinite(num)) {
+        m.dock.marginEdge = Math.max(0, Math.round(num));
+      } else if (key === 'concave_edge_corners') m.dock.concaveEdgeCorners = bool;
+      else if (key === 'border_width' && Number.isFinite(num)) {
+        m.dock.borderWidth = Math.max(0, num);
       } else if (key === 'icon_size' && Number.isFinite(num)) m.dock.iconSize = num;
       else if (key === 'icon_shadow') m.dock.iconShadow = bool;
       else if (key === 'background_opacity' && Number.isFinite(num)) m.dock.backgroundOpacity = num;
@@ -386,6 +435,15 @@ export function validateNoctaliaConfig(raw: string): NoctaliaDiagnostic[] {
     if (section === 'dock' && key === 'position' && !['bottom', 'top', 'left', 'right'].includes(str)) {
       diags.push({ line: i + 1, severity: 'error', message: `Некорректная позиция dock: "${str}"` });
     }
+    if (section === 'dock' && key === 'layer' && !['overlay', 'top'].includes(str)) {
+      diags.push({ line: i + 1, severity: 'error', message: 'dock.layer должен быть "overlay" или "top"' });
+    }
+    if (section === 'dock' && key === 'auto_hide_reveal_delay_ms') {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < 0 || n > 2000) {
+        diags.push({ line: i + 1, severity: 'error', message: 'auto_hide_reveal_delay_ms должен быть от 0 до 2000 мс' });
+      }
+    }
     if (section === 'dock' && key === 'background_opacity') {
       const n = Number(val);
       if (!Number.isFinite(n) || n < 0 || n > 1) {
@@ -404,6 +462,13 @@ export function validateNoctaliaConfig(raw: string): NoctaliaDiagnostic[] {
     if (section === 'notification' && key === 'layer' && !['overlay', 'top'].includes(str)) {
       diags.push({ line: i + 1, severity: 'error', message: 'notification.layer должен быть "overlay" или "top"' });
     }
+    if (section === 'lockscreen_widgets' && key === 'widgets') {
+      diags.push({
+        line: i + 1,
+        severity: 'warning',
+        message: 'Ключ lockscreen_widgets.widgets не существует в Noctalia. Набор и расположение виджетов задаются через widget_order и [lockscreen_widgets.widget.<id>] (или в настройках Noctalia).',
+      });
+    }
   }
 
   return diags;
@@ -412,28 +477,135 @@ export function validateNoctaliaConfig(raw: string): NoctaliaDiagnostic[] {
 export function createDefaultLucioleModel(): LucioleConfigModel {
   return {
     browser: {
-      viewMode: 'grid',
+      viewMode: 'list',
       showHidden: false,
+      sortBy: 'name',
+      directoriesFirst: true,
+      hiddenLast: false,
+      useSsd: true,
+      showFolderInTitle: true,
+      reduceAnimations: false,
     },
     appearance: {
       theme: 'auto',
-      backgroundOpacity: 0.96,
+      backgroundOpacity: 1.0,
     },
   };
 }
 
 export function serializeLucioleConfig(m: LucioleConfigModel): string {
   return [
-    '# Luciole — native Wayland file manager (~/.config/luciole/config.toml)',
-    '# Automatically syncs colors with Noctalia when theme = "auto"',
+    '# Luciole — native Wayland file manager',
+    '# Base config: ~/.config/luciole/config.toml (GUI writes overrides to ~/.config/luciole/settings.toml)',
+    '# Palette auto-syncs from ~/.config/luciole/colors.toml when color_scheme = "auto"',
+    'schema_version = 1',
     '',
     '[browser]',
     `view_mode = ${quote(m.browser.viewMode)}`,
     `show_hidden = ${m.browser.showHidden}`,
-    '',
-    '[appearance]',
-    `theme = ${quote(m.appearance.theme)}`,
+    `sort_by = ${quote(m.browser.sortBy)}`,
+    `directories_first = ${m.browser.directoriesFirst}`,
+    `hidden_last = ${m.browser.hiddenLast}`,
+    `color_scheme = ${quote(m.appearance.theme)}`,
     `background_opacity = ${m.appearance.backgroundOpacity.toFixed(2)}`,
+    `use_ssd = ${m.browser.useSsd}`,
+    `show_folder_in_title = ${m.browser.showFolderInTitle}`,
+    `reduce_animations = ${m.browser.reduceAnimations}`,
+    '',
+  ].join('\n');
+}
+
+export interface LucioleColorsInput {
+  primary: string;
+  onPrimary: string;
+  secondary: string;
+  onSecondary: string;
+  error: string;
+  onError: string;
+  surface: string;
+  surfaceAlt: string;
+  onSurface: string;
+  mutedFg: string;
+  border: string;
+  isDark: boolean;
+}
+
+function adjustHexBrightness(hex: string, delta: number): string {
+  const clean = hex.replace('#', '').slice(0, 6);
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return hex;
+  const r = Math.min(255, Math.max(0, parseInt(clean.slice(0, 2), 16) + delta));
+  const g = Math.min(255, Math.max(0, parseInt(clean.slice(2, 4), 16) + delta));
+  const b = Math.min(255, Math.max(0, parseInt(clean.slice(4, 6), 16) + delta));
+  return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+}
+
+function buildLucioleRoleTable(c: LucioleColorsInput, isDark: boolean): string[] {
+  const surfaceBase = isDark ? (c.isDark ? c.surface : '#12151B') : c.isDark ? '#F6F7FA' : c.surface;
+  const onSurface = isDark ? (c.isDark ? c.onSurface : '#E5E9F0') : c.isDark ? '#1A1D24' : c.onSurface;
+  const onSurfaceVariant = isDark ? (c.isDark ? c.mutedFg : '#9AA4B2') : '#525B6B';
+  const surfaceLow = adjustHexBrightness(surfaceBase, isDark ? 6 : -4);
+  const surfaceCont = adjustHexBrightness(surfaceBase, isDark ? 12 : -8);
+  const surfaceHigh = adjustHexBrightness(surfaceBase, isDark ? 20 : -14);
+  const surfaceHighest = adjustHexBrightness(surfaceBase, isDark ? 28 : -20);
+  const outline = isDark ? (c.isDark ? c.border : '#3B4252') : '#C8CFD8';
+  const outlineVar = adjustHexBrightness(outline, isDark ? -14 : 14);
+  const primaryCont = adjustHexBrightness(c.primary, isDark ? -75 : 85);
+  const secondaryCont = adjustHexBrightness(c.secondary, isDark ? -75 : 85);
+  const tertiary = adjustHexBrightness(c.secondary, isDark ? 20 : -18);
+  const tertiaryCont = adjustHexBrightness(tertiary, isDark ? -75 : 85);
+  const errorCont = adjustHexBrightness(c.error, isDark ? -85 : 95);
+
+  return [
+    `primary = ${quote(c.primary)}`,
+    `on_primary = ${quote(c.onPrimary)}`,
+    `primary_container = ${quote(primaryCont)}`,
+    `on_primary_container = ${quote(isDark ? '#F1F5F9' : '#0F172A')}`,
+    `secondary = ${quote(c.secondary)}`,
+    `on_secondary = ${quote(c.onSecondary)}`,
+    `secondary_container = ${quote(secondaryCont)}`,
+    `on_secondary_container = ${quote(isDark ? '#E2E8F0' : '#1E293B')}`,
+    `tertiary = ${quote(tertiary)}`,
+    `on_tertiary = ${quote(isDark ? '#0B0F17' : '#FFFFFF')}`,
+    `tertiary_container = ${quote(tertiaryCont)}`,
+    `on_tertiary_container = ${quote(isDark ? '#E2E8F0' : '#1E293B')}`,
+    `error = ${quote(c.error)}`,
+    `on_error = ${quote(c.onError)}`,
+    `error_container = ${quote(errorCont)}`,
+    `on_error_container = ${quote(isDark ? '#FEE2E2' : '#7F1D1D')}`,
+    `surface = ${quote(surfaceBase)}`,
+    `on_surface = ${quote(onSurface)}`,
+    `surface_variant = ${quote(surfaceHigh)}`,
+    `on_surface_variant = ${quote(onSurfaceVariant)}`,
+    `surface_container_lowest = ${quote(adjustHexBrightness(surfaceBase, isDark ? -6 : 4))}`,
+    `surface_container_low = ${quote(surfaceLow)}`,
+    `surface_container = ${quote(surfaceCont)}`,
+    `surface_container_high = ${quote(surfaceHigh)}`,
+    `surface_container_highest = ${quote(surfaceHighest)}`,
+    `outline = ${quote(outline)}`,
+    `outline_variant = ${quote(outlineVar)}`,
+    `shadow = "#000000"`,
+  ];
+}
+
+export function generateLucioleColorsToml(
+  input: LucioleColorsInput,
+  autoSync: boolean
+): string {
+  const modeHeader = autoSync
+    ? '# Auto-synced with system palette (Noctalia built-in template "luciole")'
+    : '# Standalone custom palette for Luciole (~/.config/luciole/colors.toml)';
+  return [
+    '# Luciole color palette (~/.config/luciole/colors.toml)',
+    modeHeader,
+    '',
+    '[colors]',
+    ...buildLucioleRoleTable(input, input.isDark),
+    '',
+    '[dark]',
+    ...buildLucioleRoleTable(input, true),
+    '',
+    '[light]',
+    ...buildLucioleRoleTable(input, false),
     '',
   ].join('\n');
 }
@@ -459,9 +631,27 @@ export function parseLucioleConfig(raw: string): LucioleConfigModel {
         m.browser.viewMode = str as LucioleViewMode;
       } else if (key === 'show_hidden') {
         m.browser.showHidden = val === 'true';
+      } else if (key === 'sort_by' && ['name', 'size', 'modified'].includes(str)) {
+        m.browser.sortBy = str as LucioleSortBy;
+      } else if (key === 'directories_first') {
+        m.browser.directoriesFirst = val === 'true';
+      } else if (key === 'hidden_last') {
+        m.browser.hiddenLast = val === 'true';
+      } else if ((key === 'color_scheme' || key === 'theme') && ['auto', 'dark', 'light'].includes(str)) {
+        m.appearance.theme = str as LucioleThemeMode;
+      } else if (key === 'background_opacity') {
+        const n = Number(val);
+        if (Number.isFinite(n)) m.appearance.backgroundOpacity = Math.min(1, Math.max(0.2, n));
+      } else if (key === 'use_ssd') {
+        m.browser.useSsd = val === 'true';
+      } else if (key === 'show_folder_in_title') {
+        m.browser.showFolderInTitle = val === 'true';
+      } else if (key === 'reduce_animations') {
+        m.browser.reduceAnimations = val === 'true';
       }
     } else if (section === 'appearance') {
-      if (key === 'theme' && ['auto', 'dark', 'light'].includes(str)) {
+      // Legacy fallback for older generated configs
+      if ((key === 'theme' || key === 'color_scheme') && ['auto', 'dark', 'light'].includes(str)) {
         m.appearance.theme = str as LucioleThemeMode;
       } else if (key === 'background_opacity') {
         const n = Number(val);
@@ -504,7 +694,7 @@ export function createDefaultGreeterModel(): NoctaliaGreeterConfigModel {
     },
     clock: {
       enabled: true,
-      timeFormat: '%H:%M',
+      timeFormat: '%I:%M %p',
       dateFormat: '%A, %B %-d',
       timeFontSize: 48,
       dateFontSize: 14,

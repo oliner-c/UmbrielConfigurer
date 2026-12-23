@@ -64,7 +64,7 @@ export function detectLauncherCommand(
 ): string {
   if (analysis && analysis.totalPackages > 0) return analysis.recommendedMenu;
   if (umbriel.general.menu && umbriel.general.menu.trim()) return umbriel.general.menu;
-  return 'wofi --show drun';
+  return 'noctalia msg panel-toggle launcher';
 }
 
 export function detectFontFamily(
@@ -81,25 +81,61 @@ export function detectBindingActionFromChord(
   analysis?: PackageAnalysisResult
 ): string {
   const lower = chord.toLowerCase();
+  const hasNoctalia =
+    umbriel.general.autostart.some((cmd) => cmd.includes('noctalia')) ||
+    (analysis?.packages.some((p) => p.includes('noctalia')) ?? false);
   const hasSatty = analysis?.detected.screenshotTools.includes('satty') ?? false;
   if (lower.includes('return')) return `spawn ${detectTerminalCommand(umbriel, analysis)}`;
-  if (lower.endsWith('+d') || lower === 'd') return `spawn ${detectLauncherCommand(umbriel, analysis)}`;
-  if (lower.includes('shift+q')) return 'window-close';
-  if (lower.includes('tab')) return 'workspace-set-layout cycle';
-  if (lower.endsWith('+o')) return 'overview-toggle';
-  if (lower.includes('audioraise')) return 'spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+';
-  if (lower.includes('audiolower')) return 'spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-';
-  if (lower.includes('audiomute')) return 'spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle';
-  if (lower.includes('brightnessup')) return 'spawn brightnessctl set +5%';
-  if (lower.includes('brightnessdown')) return 'spawn brightnessctl set 5%-';
-  if (lower.includes('print')) return 'screenshot-output';
-  if (lower.includes('+s')) {
-    return hasSatty
-      ? 'spawn grim -g "$(slurp)" - | satty --filename -'
-      : 'spawn grim -g "$(slurp)" - | wl-copy';
+  if (lower === 'mod' || lower.endsWith('+d') || lower === 'd') {
+    return `spawn ${detectLauncherCommand(umbriel, analysis)}`;
   }
-  if (lower.endsWith('+l')) return 'spawn swaylock -f';
-  if (lower.endsWith('+v')) return 'spawn cliphist list | wofi --dmenu | cliphist decode | wl-copy';
+  if (lower.includes('shift+q') || lower === 'mod+q') return 'window-close';
+  if (lower.includes('tab')) return 'workspace-set-layout toggle scrolling master';
+  if (lower.endsWith('+o')) return 'overview-toggle';
+  if (lower.includes('audioraise')) {
+    return hasNoctalia
+      ? 'spawn noctalia msg volume-up'
+      : 'spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+';
+  }
+  if (lower.includes('audiolower')) {
+    return hasNoctalia
+      ? 'spawn noctalia msg volume-down'
+      : 'spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-';
+  }
+  if (lower.includes('audiomicmute')) {
+    return hasNoctalia
+      ? 'spawn noctalia msg mic-mute'
+      : 'spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle';
+  }
+  if (lower.includes('audiomute')) {
+    return hasNoctalia
+      ? 'spawn noctalia msg volume-mute'
+      : 'spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle';
+  }
+  if (lower.includes('brightnessup')) {
+    return hasNoctalia ? 'spawn noctalia msg brightness-up' : 'spawn brightnessctl set +5%';
+  }
+  if (lower.includes('brightnessdown')) {
+    return hasNoctalia ? 'spawn noctalia msg brightness-down' : 'spawn brightnessctl set 5%-';
+  }
+  if (lower.includes('mod+print')) return 'spawn noctalia msg screenshot-region';
+  if (lower.includes('print')) return 'spawn noctalia msg screenshot-fullscreen';
+  if (lower.includes('shift+s')) {
+    return hasNoctalia ? 'spawn noctalia msg settings-toggle' : 'spawn noctalia msg screenshot-region';
+  }
+  if (lower.includes('+s')) {
+    return !hasNoctalia && hasSatty
+      ? 'spawn grim -g "$(slurp)" - | satty --filename -'
+      : 'spawn noctalia msg screenshot-region';
+  }
+  if (lower.endsWith('+l')) {
+    return hasNoctalia ? 'spawn noctalia msg session lock' : 'spawn swaylock -f';
+  }
+  if (lower.endsWith('+v')) {
+    return hasNoctalia
+      ? 'spawn noctalia msg panel-toggle clipboard'
+      : 'spawn cliphist list | wofi --dmenu | cliphist decode | wl-copy';
+  }
   if (lower.includes('+b')) return 'spawn firefox';
   return `spawn ${detectTerminalCommand(umbriel, analysis)}`;
 }
@@ -109,20 +145,26 @@ export function detectSuggestedBinding(
   analysis?: PackageAnalysisResult
 ): { chord: string; action: string } {
   const existing = new Set(umbriel.keybinds.map((k) => k.chord.toLowerCase()));
-  const hasSatty = analysis?.detected.screenshotTools.includes('satty') ?? false;
-  const hasGrim = analysis?.detected.screenshotTools.includes('grim') ?? false;
+  const hasNoctalia =
+    umbriel.general.autostart.some((cmd) => cmd.includes('noctalia')) ||
+    (analysis?.packages.some((p) => p.includes('noctalia')) ?? false);
   const candidates: Array<{ chord: string; action: string }> = [
-    ...(hasSatty || hasGrim
+    {
+      chord: 'Mod+Print',
+      action: 'spawn noctalia msg screenshot-region',
+    },
+    ...(hasNoctalia
       ? [
           {
-            chord: 'Mod+Shift+S',
-            action: hasSatty
-              ? 'spawn grim -g "$(slurp)" - | satty --filename -'
-              : 'spawn grim -g "$(slurp)" - | wl-copy',
+            chord: 'Mod+Shift+N',
+            action: 'spawn noctalia msg nightlight-toggle',
+          },
+          {
+            chord: 'Mod+V',
+            action: 'spawn noctalia msg panel-toggle clipboard',
           },
         ]
-      : []),
-    ...(analysis?.detected.hasCliphist
+      : analysis?.detected.hasCliphist
       ? [
           {
             chord: 'Mod+V',
@@ -142,14 +184,14 @@ export function detectSuggestedBinding(
     },
     {
       chord: 'Mod+Tab',
-      action: 'workspace-set-layout cycle',
+      action: 'workspace-set-layout toggle scrolling master',
     },
   ];
 
   return (
     candidates.find((c) => !existing.has(c.chord.toLowerCase())) ?? {
-      chord: 'Mod+Shift+N',
-      action: `spawn ${detectTerminalCommand(umbriel, analysis)}`,
+      chord: 'Mod+Shift+E',
+      action: 'session-quit',
     }
   );
 }
@@ -159,31 +201,39 @@ export function detectSuggestedAutostart(
   analysis?: PackageAnalysisResult
 ): string {
   const existing = umbriel.general.autostart.join('\n');
-  if (analysis?.packages.some((p) => p.includes('noctalia')) && !existing.includes('noctalia')) {
+  const hasNoctaliaPkg = analysis?.packages.some((p) => p.includes('noctalia')) ?? false;
+  const hasNoctaliaActive = existing.includes('noctalia') || hasNoctaliaPkg;
+
+  if (hasNoctaliaPkg && !existing.includes('noctalia')) {
     return 'noctalia';
   }
-  if (
-    analysis?.detected.networkManagers.some((n) => n.includes('nm-applet') || n.includes('network-manager-applet')) &&
-    !existing.includes('nm-applet')
-  ) {
-    return 'nm-applet --indicator';
+  if (!hasNoctaliaActive) {
+    if (
+      analysis?.detected.networkManagers.some((n) => n.includes('nm-applet') || n.includes('network-manager-applet')) &&
+      !existing.includes('nm-applet')
+    ) {
+      return 'nm-applet --indicator';
+    }
+    if (
+      analysis?.detected.bluetoothTools.some((b) => b.includes('blueman')) &&
+      !existing.includes('blueman-applet')
+    ) {
+      return 'blueman-applet';
+    }
+    if (analysis?.detected.hasCliphist && !existing.includes('cliphist')) {
+      return 'wl-paste --watch cliphist store';
+    }
+    if (analysis?.detected.notifications.includes('mako') && !existing.includes('mako')) {
+      return 'mako';
+    }
+    if (!existing.includes('wlsunset')) {
+      return 'wlsunset -l 55.7 -L 37.6';
+    }
   }
-  if (
-    analysis?.detected.bluetoothTools.some((b) => b.includes('blueman')) &&
-    !existing.includes('blueman-applet')
-  ) {
-    return 'blueman-applet';
+  if (!existing.includes('noctalia')) {
+    return 'noctalia';
   }
-  if (analysis?.detected.hasCliphist && !existing.includes('cliphist')) {
-    return 'wl-paste --watch cliphist store';
-  }
-  if (analysis?.detected.notifications.includes('mako') && !existing.includes('mako')) {
-    return 'mako';
-  }
-  if (!existing.includes('wlsunset')) {
-    return 'wlsunset -l 55.7 -L 37.6';
-  }
-  return 'mako';
+  return 'luciole --daemon';
 }
 
 export function detectSuggestedWindowRule(
@@ -223,6 +273,7 @@ export function detectCursorTheme(analysis?: PackageAnalysisResult): string {
 }
 
 export function detectWaybarPowerCommand(analysis?: PackageAnalysisResult): string {
+  if (analysis?.packages.some((p) => p.includes('noctalia'))) return 'noctalia msg session lock';
   if (analysis?.packages.some((p) => p.includes('wlogout'))) return 'wlogout';
   return 'swaylock -f';
 }

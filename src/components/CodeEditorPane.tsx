@@ -215,7 +215,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
       (!isTomlFile &&
         (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')))
     ) {
-      return <span className="text-slate-500 italic">{line || ' '}</span>;
+      return <span className="text-on-muted/75 italic">{line || ' '}</span>;
     }
 
     if (isTomlFile) {
@@ -226,7 +226,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
           <>
             <span>{secMatch[1]}</span>
             <span className="text-violet-300 font-semibold">{secMatch[2]}</span>
-            <span className="text-slate-500 italic">{secMatch[3]}</span>
+            <span className="text-on-muted/75 italic">{secMatch[3]}</span>
           </>
         );
       }
@@ -238,7 +238,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
           <>
             <span>{kvMatch[1]}</span>
             <span className="text-sky-400 font-medium">{kvMatch[2]}</span>
-            <span className="text-slate-500">{kvMatch[3]}</span>
+            <span className="text-on-muted/75">{kvMatch[3]}</span>
             <span className="text-slate-200">{highlightTomlValue(kvMatch[4])}</span>
           </>
         );
@@ -265,7 +265,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
     return (
       <>
         {highlightInlineTokens(valPart)}
-        {commentPart && <span className="text-slate-500 italic">{commentPart}</span>}
+        {commentPart && <span className="text-on-muted/75 italic">{commentPart}</span>}
       </>
     );
   };
@@ -326,9 +326,9 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
   }, [activeDiagnostics]);
 
   return (
-    <div className="flex flex-col h-full bg-[#090D14]">
+    <div className="flex flex-col h-full bg-container">
       {/* File Tabs Bar */}
-      <div className="px-3 py-2 border-b border-slate-800/80 bg-[#0E131E] flex flex-wrap items-center justify-between gap-2">
+      <div className="px-3 py-2 border-b border-outline bg-surface flex flex-wrap items-center justify-between gap-2">
         <div
           className="flex flex-wrap items-center gap-1"
           role="tablist"
@@ -346,10 +346,10 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
                   onSelectFile(tab.id);
                   setShowAutocomplete(false);
                 }}
-                className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 text-xs font-mono rounded-md transition-colors whitespace-nowrap ${
+                className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 text-xs font-mono rounded-lg transition-colors whitespace-nowrap ${
                   isSelected
-                    ? 'bg-slate-800 text-sky-300 font-medium'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                    ? 'bg-primary/15 text-primary font-medium'
+                    : 'text-on-muted hover:text-on-surface hover:bg-container'
                 }`}
               >
                 {tab.label}
@@ -368,7 +368,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
               setSelectedIndex(0);
               setShowAutocomplete((v) => !v);
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] sm:min-h-0 py-1 text-xs font-medium text-slate-300 hover:text-sky-300 bg-slate-800/70 hover:bg-slate-800 rounded-md transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] sm:min-h-0 py-1 text-xs font-medium text-on-surface/85 hover:text-primary bg-container hover:bg-highest border border-outline rounded-lg transition-colors"
           >
             <Sparkles className="w-3 h-3" aria-hidden="true" />
             <span className="sm:hidden">{tr(lang, 'Подсказки', 'Complete')}</span>
@@ -385,7 +385,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
         <div
           ref={gutterRef}
           aria-hidden="true"
-          className="w-12 py-3 pr-2 text-right font-mono text-xs leading-[20px] text-slate-500 bg-[#0B0F17] border-r border-slate-800/60 select-none overflow-hidden tabular-nums shrink-0"
+          className="w-12 py-3 pr-2 text-right font-mono text-xs leading-[20px] text-on-muted/75 bg-canvas border-r border-outline select-none overflow-hidden tabular-nums shrink-0"
         >
           {lines.map((_, idx) => {
             const lineNum = idx + 1;
@@ -443,7 +443,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
               aria-label={tr(lang, 'Варианты автодополнения', 'Autocomplete suggestions')}
               data-testid="autocomplete-popup"
               style={{ top: `${caretCoords.top}px`, left: `${caretCoords.left}px` }}
-              className="absolute z-30 w-72 sm:w-80 max-w-[calc(100vw-3rem)] max-h-64 overflow-y-auto rounded-lg border border-slate-700 bg-[#111827] shadow-2xl divide-y divide-slate-800/80"
+              className="absolute z-30 w-72 sm:w-80 max-w-[calc(100vw-3rem)] max-h-64 overflow-y-auto rounded-xl border border-outline-strong bg-surface/95 backdrop-blur-md shadow-2xl divide-y divide-outline"
             >
               {autocomplete.items.map((item, idx) => {
                 const isSelected = idx === selectedIndex;
@@ -458,18 +458,18 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
                       applySuggestion(item);
                     }}
                     className={`w-full px-3 py-2 text-left transition-colors flex flex-col gap-0.5 ${
-                      isSelected ? 'bg-sky-500/20' : 'hover:bg-slate-800/70'
+                      isSelected ? 'bg-primary/16' : 'hover:bg-container'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-xs font-semibold text-sky-300 truncate">
                         {item.label}
                       </span>
-                      <span className="text-[11px] text-slate-400 truncate">
+                      <span className="text-[11px] text-on-muted truncate">
                         {item.detail}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-400 line-clamp-1">
+                    <span className="text-[11px] text-on-muted line-clamp-1">
                       {item.documentation}
                     </span>
                   </button>
@@ -481,7 +481,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = React.memo(({
       </div>
 
       {/* Live Diagnostics Strip */}
-      <div className="border-t border-slate-800/80 bg-[#0E131E] px-3 py-2 max-h-28 overflow-y-auto">
+      <div className="border-t border-outline bg-surface px-3 py-2 max-h-28 overflow-y-auto">
         {activeDiagnostics.length === 0 ? (
           <div className="text-xs text-emerald-400 flex items-center gap-2">
             <span>

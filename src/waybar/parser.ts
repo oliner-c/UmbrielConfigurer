@@ -142,7 +142,7 @@ export function serializeWaybarJson(model: WaybarConfigModel): string {
     'custom/launcher': {
       format: model.launcherFormat || '󰀻',
       tooltip: false,
-      'on-click': model.launcherCommand || 'wofi --show drun',
+      'on-click': model.launcherCommand || 'noctalia msg panel-toggle launcher',
     },
     'ext/workspaces': {
       'disable-scroll': model.disableWorkspaceScroll,
@@ -152,9 +152,9 @@ export function serializeWaybarJson(model: WaybarConfigModel): string {
     },
     'custom/umbriel-layout': {
       format: '󰕰 {}',
-      exec: "umbriel msg get-layout 2>/dev/null || echo 'scrolling'",
+      exec: "umbriel workspaces --json 2>/dev/null | jq -r '(if type==\"array\" then . else .workspaces // [] end) | map(select(.focused or .active)) | .[0].layout // \"scrolling\"' 2>/dev/null || echo 'scrolling'",
       interval: 2,
-      'on-click': 'umbriel msg workspace-set-layout cycle',
+      'on-click': 'umbriel msg workspace-set-layout toggle scrolling master',
     },
     'wlr/taskbar': {
       format: '{icon} {title}',

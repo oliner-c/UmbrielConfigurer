@@ -1,6 +1,7 @@
 import { UmbrielConfigModel } from '../umbriel/types';
 import { stripHexAlpha } from '../umbriel/parser';
 import { WaybarConfigModel } from '../waybar/types';
+import { NoctaliaPalettePreset } from '../noctalia/presets';
 
 export type EcosystemFileId =
   | 'alacritty/alacritty.toml'
@@ -16,7 +17,9 @@ export type EcosystemFileId =
   | 'satty/config.toml'
   | 'yazi/theme.toml'
   | 'nvim/init.lua'
-  | 'gtk-3.0/settings.ini';
+  | 'gtk-3.0/settings.ini'
+  | 'gtk-3.0/gtk.css'
+  | 'gtk-4.0/gtk.css';
 
 export interface EcosystemSettings {
   terminalApp: 'alacritty' | 'foot' | 'kitty';
@@ -113,7 +116,7 @@ export function createDefaultEcosystemSettings(): EcosystemSettings {
     terminalApp: 'alacritty',
     launcherApp: 'wofi',
     notifyApp: 'mako',
-    includeSwaylock: true,
+    includeSwaylock: false,
     includeGtk: true,
     includeSatty: true,
     includeYazi: true,
@@ -196,60 +199,102 @@ function getRelativeLuminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+function mixHex(hexA: string, hexB: string, ratioB: number): string {
+  const a = stripHash(normalizeHex(hexA, '#12151C'));
+  const b = stripHash(normalizeHex(hexB, '#E8EAF0'));
+  const t = Math.max(0, Math.min(1, ratioB));
+  const ar = parseInt(a.slice(0, 2), 16);
+  const ag = parseInt(a.slice(2, 4), 16);
+  const ab = parseInt(a.slice(4, 6), 16);
+  const br = parseInt(b.slice(0, 2), 16);
+  const bg = parseInt(b.slice(2, 4), 16);
+  const bb = parseInt(b.slice(4, 6), 16);
+  const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
+  return `#${toHex(ar + (br - ar) * t)}${toHex(ag + (bg - ag) * t)}${toHex(ab + (bb - ab) * t)}`.toUpperCase();
+}
+
 /**
- * Derives a single cohesive system palette from UmbrielWM + Waybar state so every app shares identical tones.
+ * Derives a single cohesive system palette from UmbrielWM + Noctalia Shell + Waybar state
+ * so every program (terminals, launchers, notifications, editor, file manager, GTK3/4) shares identical tones.
  */
 export function deriveSystemPalette(
   umbriel: UmbrielConfigModel,
   waybar: WaybarConfigModel,
-  colorMode: EcosystemSettings['colorMode'] = 'auto'
+  colorMode: EcosystemSettings['colorMode'] = 'auto',
+  noctaliaPalette?: NoctaliaPalettePreset
 ): SystemPalette {
-  const wallpaper = normalizeHex(
-    umbriel.colors.wallpaper || umbriel.outputs[0]?.wallpaper,
-    '#0F172A'
-  );
+  const rawWallpaper = umbriel.colors.wallpaper || umbriel.outputs[0]?.wallpaper;
+  const fallbackBg = noctaliaPalette?.surface ?? '#0C0E13';
+  const wallpaper = normalizeHex(rawWallpaper, fallbackBg);
 
   const isIsland = waybar.style.barMode === 'islands';
   const rawBarSurface = isIsland ? waybar.style.islandBg || '#2C3438' : waybar.style.background;
-  const focusedBorder = stripHexAlpha(umbriel.colors.border.focused, '#38BDF8');
-  const unfocusedBorder = stripHexAlpha(umbriel.colors.border.unfocused, '#263244');
-  const outerBorder = stripHexAlpha(umbriel.colors.border.outer, '#0B0F17');
+  const focusedBorder = stripHexAlpha(umbriel.colors.border.focused, noctaliaPalette?.primary ?? '#9DB4F5');
+  const unfocusedBorder = stripHexAlpha(
+    umbriel.colors.border.unfocused,
+    noctaliaPalette ? mixHex(noctaliaPalette.surface, noctaliaPalette.onSurface, 0.14) : '#263244'
+  );
+  const outerBorder = stripHexAlpha(
+    umbriel.colors.border.outer,
+    noctaliaPalette?.surface ?? '#0C0E13'
+  );
+
+  const detectedDark = noctaliaPalette
+    ? noctaliaPalette.mode === 'dark'
+    : getRelativeLuminance(wallpaper) < 0.48;
+  const isDark = colorMode === 'auto' ? detectedDark : colorMode === 'dark';
+
+  const bg = noctaliaPalette
+    ? normalizeHex(
+        isDark
+          ? mixHex(noctaliaPalette.surface, '#000000', 0.18)
+          : mixHex(noctaliaPalette.surface, '#FFFFFF', 0.16),
+        outerBorder
+      )
+    : normalizeHex(isDark ? outerBorder : '#F4F7F3', isDark ? '#0C0E13' : '#E6ECE5');
 
   const barSurface = normalizeHex(
     rawBarSurface === 'transparent' ? waybar.style.islandBg : rawBarSurface,
-    outerBorder
+    noctaliaPalette?.surface ?? outerBorder
   );
 
-  const detectedDark = getRelativeLuminance(wallpaper) < 0.48;
-  const isDark = colorMode === 'auto' ? detectedDark : colorMode === 'dark';
+  const surface = noctaliaPalette
+    ? normalizeHex(noctaliaPalette.surface, barSurface)
+    : normalizeHex(barSurface, isDark ? '#161A24' : '#E6ECE5');
 
-  const bg = normalizeHex(
-    isDark ? outerBorder : '#F4F7F3',
-    isDark ? '#0B0F17' : '#E6ECE5'
-  );
-  const surface = normalizeHex(barSurface, isDark ? '#161E2B' : '#E6ECE5');
-  const surfaceAlt = normalizeHex(
-    isIsland ? waybar.style.mutedPillBg || waybar.style.moduleBg : waybar.style.moduleBg,
-    unfocusedBorder
-  );
+  const fg = noctaliaPalette
+    ? normalizeHex(noctaliaPalette.onSurface, isDark ? '#E8EAF0' : '#1D211E')
+    : normalizeHex(
+        isIsland ? waybar.style.windowTextColor || waybar.style.textColor : waybar.style.textColor,
+        isDark ? '#E8EAF0' : '#1E2620'
+      );
 
-  const fg = normalizeHex(
-    isIsland ? waybar.style.windowTextColor || waybar.style.textColor : waybar.style.textColor,
-    isDark ? '#E2E8F0' : '#1E2620'
-  );
-  const mutedFg = isDark ? '#94A3B8' : '#465448';
+  const surfaceAlt = noctaliaPalette
+    ? normalizeHex(mixHex(surface, fg, isDark ? 0.08 : 0.06), unfocusedBorder)
+    : normalizeHex(
+        isIsland ? waybar.style.mutedPillBg || waybar.style.moduleBg : waybar.style.moduleBg,
+        unfocusedBorder
+      );
 
-  const accent = normalizeHex(
-    waybar.style.accentColor || focusedBorder,
-    isDark ? '#38BDF8' : '#5B7F63'
-  );
-  const accentFg = normalizeHex(
-    waybar.style.accentTextColor,
-    getRelativeLuminance(accent) > 0.5 ? '#0B0F17' : '#F8FAF8'
-  );
+  const mutedFg = mixHex(surface, fg, isDark ? 0.62 : 0.66);
+
+  const accent = noctaliaPalette
+    ? normalizeHex(noctaliaPalette.primary, focusedBorder)
+    : normalizeHex(waybar.style.accentColor || focusedBorder, isDark ? '#9DB4F5' : '#5B7F63');
+
+  const accentFg = noctaliaPalette
+    ? normalizeHex(
+        noctaliaPalette.onPrimary,
+        getRelativeLuminance(accent) > 0.5 ? '#0F1412' : '#F8FAF8'
+      )
+    : normalizeHex(
+        waybar.style.accentTextColor,
+        getRelativeLuminance(accent) > 0.5 ? '#0C0E13' : '#F8FAF8'
+      );
+
   const border = normalizeHex(focusedBorder, accent);
-  const urgent = normalizeHex(waybar.style.urgentColor, '#EF4444');
-  const urgentFg = '#FFFFFF';
+  const urgent = normalizeHex(noctaliaPalette?.error || waybar.style.urgentColor, '#CF8378');
+  const urgentFg = normalizeHex(noctaliaPalette?.onError, '#FFFFFF');
 
   const fontFamily = umbriel.general.font || 'JetBrainsMono Nerd Font';
   const fontSize = Math.max(8, Math.min(18, umbriel.general.fontSize || 10));
@@ -366,12 +411,17 @@ export function generateFootIni(palette: SystemPalette, eco: EcosystemSettings):
   const footBlink = (eco.terminalCursorBlink ?? 'On') === 'Off' ? 'no' : 'yes';
   const scrollback = eco.terminalScrollback ?? 10000;
 
-  return `# Сгенерировано UmbrielConfigurer — Единая тема для Foot
+  const colorSection = palette.isDark ? 'colors-dark' : 'colors-light';
+  const initialTheme = palette.isDark ? 'dark' : 'light';
+
+  return `# Сгенерировано UmbrielConfigurer — Единая тема для Foot (1.26+)
 # ~/.config/foot/foot.ini
+# Примечание: в foot >= 1.26 секция [colors] заменена на [colors-dark] / [colors-light].
 
 [main]
 font=${palette.fontFamily}:size=${palette.fontSize}
 pad=${eco.terminalPadding}x${eco.terminalPadding}
+initial-color-theme=${initialTheme}
 
 [scrollback]
 lines=${scrollback}
@@ -380,7 +430,7 @@ lines=${scrollback}
 style=${footCursorStyle}
 blink=${footBlink}
 
-[colors]
+[${colorSection}]
 alpha=${eco.terminalOpacity.toFixed(2)}
 background=${bg}
 foreground=${fg}
@@ -672,6 +722,80 @@ gtk-overlay-scrolling=${overlayScrolling ? 1 : 0}
 `;
 }
 
+export function generateGtkCss(
+  palette: SystemPalette,
+  eco: EcosystemSettings,
+  version: 3 | 4
+): string {
+  const r = Math.max(0, Math.min(20, eco.uiCornerRadius));
+  const cardBg = mixHex(palette.surface, palette.fg, palette.isDark ? 0.06 : 0.04);
+  const outlineColor = mixHex(palette.surface, palette.fg, palette.isDark ? 0.14 : 0.16);
+  const pathHint = version === 4 ? '~/.config/gtk-4.0/gtk.css' : '~/.config/gtk-3.0/gtk.css';
+  const label = version === 4 ? 'GTK4 / Libadwaita' : 'GTK3';
+
+  return `/* Сгенерировано UmbrielConfigurer — Единая тема ${label} в стиле Umbriel / Noctalia */
+/* ${pathHint} */
+
+@define-color accent_color ${palette.accent};
+@define-color accent_bg_color ${palette.accent};
+@define-color accent_fg_color ${palette.accentFg};
+@define-color destructive_color ${palette.urgent};
+@define-color destructive_bg_color ${palette.urgent};
+@define-color destructive_fg_color ${palette.urgentFg};
+
+@define-color window_bg_color ${palette.bg};
+@define-color window_fg_color ${palette.fg};
+@define-color view_bg_color ${palette.surface};
+@define-color view_fg_color ${palette.fg};
+@define-color headerbar_bg_color ${palette.surface};
+@define-color headerbar_fg_color ${palette.fg};
+@define-color headerbar_border_color ${outlineColor};
+@define-color sidebar_bg_color ${palette.surfaceAlt};
+@define-color sidebar_fg_color ${palette.fg};
+@define-color card_bg_color ${cardBg};
+@define-color card_fg_color ${palette.fg};
+@define-color popover_bg_color ${palette.surface};
+@define-color popover_fg_color ${palette.fg};
+@define-color dialog_bg_color ${palette.surface};
+@define-color dialog_fg_color ${palette.fg};
+
+@define-color theme_bg_color ${palette.bg};
+@define-color theme_fg_color ${palette.fg};
+@define-color theme_base_color ${palette.surface};
+@define-color theme_text_color ${palette.fg};
+@define-color theme_selected_bg_color ${palette.accent};
+@define-color theme_selected_fg_color ${palette.accentFg};
+@define-color borders ${outlineColor};
+
+window,
+.background {
+  background-color: @window_bg_color;
+  color: @window_fg_color;
+}
+
+headerbar {
+  background-color: @headerbar_bg_color;
+  color: @headerbar_fg_color;
+  border-bottom: 1px solid @borders;
+  box-shadow: none;
+}
+
+button,
+entry,
+popover contents {
+  border-radius: ${Math.max(4, r - 2)}px;
+}
+
+.card,
+list.boxed-list,
+dialog {
+  background-color: @card_bg_color;
+  border-radius: ${r}px;
+  border: 1px solid @borders;
+}
+`;
+}
+
 export function generateSattyToml(palette: SystemPalette, eco: EcosystemSettings): string {
   const initialTool = eco.sattyInitialTool ?? 'brush';
   const roundness = eco.sattyCornerRoundness ?? 10;
@@ -945,9 +1069,10 @@ vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Перейти вправо" })
 export function generateUnifiedEcosystemFiles(
   umbriel: UmbrielConfigModel,
   waybar: WaybarConfigModel,
-  eco: EcosystemSettings
+  eco: EcosystemSettings,
+  noctaliaPalette?: NoctaliaPalettePreset
 ): GeneratedEcosystemFile[] {
-  const palette = deriveSystemPalette(umbriel, waybar, eco.colorMode);
+  const palette = deriveSystemPalette(umbriel, waybar, eco.colorMode, noctaliaPalette);
   const files: GeneratedEcosystemFile[] = [];
 
   if (eco.terminalApp === 'alacritty') {
@@ -1084,14 +1209,32 @@ export function generateUnifiedEcosystemFiles(
   }
 
   if (eco.includeGtk) {
-    files.push({
-      id: 'gtk-3.0/settings.ini',
-      appLabel: 'GTK 3/4 (Thunar, Pavucontrol)',
-      packageName: 'gtk3',
-      pathHint: '~/.config/gtk-3.0/settings.ini',
-      downloadName: 'gtk-settings.ini',
-      content: generateGtkSettingsIni(palette, eco),
-    });
+    files.push(
+      {
+        id: 'gtk-3.0/settings.ini',
+        appLabel: 'GTK 3/4 (Настройки)',
+        packageName: 'gtk3',
+        pathHint: '~/.config/gtk-3.0/settings.ini',
+        downloadName: 'gtk-settings.ini',
+        content: generateGtkSettingsIni(palette, eco),
+      },
+      {
+        id: 'gtk-3.0/gtk.css',
+        appLabel: 'GTK 3 CSS (Палитра)',
+        packageName: 'gtk3',
+        pathHint: '~/.config/gtk-3.0/gtk.css',
+        downloadName: 'gtk3.css',
+        content: generateGtkCss(palette, eco, 3),
+      },
+      {
+        id: 'gtk-4.0/gtk.css',
+        appLabel: 'GTK 4 / Libadwaita CSS',
+        packageName: 'gtk4',
+        pathHint: '~/.config/gtk-4.0/gtk.css',
+        downloadName: 'gtk4.css',
+        content: generateGtkCss(palette, eco, 4),
+      }
+    );
   }
 
   if (eco.lowRamMode) {
@@ -1158,13 +1301,24 @@ export function generateUnifiedInstallScript(
   lines.push('  umbriel config validate -c "$CONFIG_DIR/umbriel/config.toml" || true');
   lines.push('fi');
   lines.push('');
+  const cursorSize = eco.gtkCursorSize ?? 24;
   lines.push('# Синхронизация GTK / gsettings для цельного вида окон (Thunar, Firefox, Pavucontrol)');
   lines.push('if command -v gsettings >/dev/null 2>&1; then');
   lines.push(`  gsettings set org.gnome.desktop.interface color-scheme '${scheme}' || true`);
   lines.push(`  gsettings set org.gnome.desktop.interface gtk-theme '${resolvedGtk}' || true`);
   lines.push(`  gsettings set org.gnome.desktop.interface icon-theme '${eco.iconTheme}' || true`);
   lines.push(`  gsettings set org.gnome.desktop.interface cursor-theme '${eco.cursorTheme}' || true`);
+  lines.push(`  gsettings set org.gnome.desktop.interface cursor-size ${cursorSize} || true`);
   lines.push('fi');
+  lines.push('');
+  lines.push('# Системный курсор по умолчанию для Wayland / XWayland (Bibata Modern Ice / Classic и др.)');
+  lines.push('mkdir -p "$HOME/.icons/default"');
+  lines.push('cat <<\'__UMBRIEL_CURSOR__\' > "$HOME/.icons/default/index.theme"');
+  lines.push('[Icon Theme]');
+  lines.push(`Inherits=${eco.cursorTheme}`);
+  lines.push('__UMBRIEL_CURSOR__');
+  lines.push(`export XCURSOR_THEME="${eco.cursorTheme}"`);
+  lines.push(`export XCURSOR_SIZE="${cursorSize}"`);
   lines.push('');
   lines.push('echo "Готово! Вся экосистема установлена в $CONFIG_DIR. Конфиг UmbrielWM перезагружается автоматически."');
 
@@ -1370,12 +1524,8 @@ export function applyLowRamProfile(
     changesEn.push(`Launcher: ${eco.launcherApp} → fuzzel (zero GTK/CSS overhead)`);
   }
   if (eco.notifyApp !== 'mako') {
-    changesRu.push(`Уведомления: ${eco.notifyApp} → mako (лёгкий демон на C вместо SwayNC)`);
-    changesEn.push(`Notifications: ${eco.notifyApp} → mako (lightweight C daemon vs SwayNC)`);
-  }
-  if (eco.swaylockEffectBlur) {
-    changesRu.push('Swaylock: отключено ресурсоёмкое размытие (effect-blur)');
-    changesEn.push('Swaylock: disabled heavy effect-blur');
+    changesRu.push(`Уведомления: ${eco.notifyApp} → mako (лёгкий демон на C)`);
+    changesEn.push(`Notifications: ${eco.notifyApp} → mako (lightweight C daemon)`);
   }
   if (eco.gtkAnimations ?? true) {
     changesRu.push('GTK 3/4: отключены анимации (gtk-enable-animations=0)');

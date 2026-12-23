@@ -1,0 +1,11 @@
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.982 [INF] [config] config changed, reloading
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.984 [WRN] [config] /home/oliner/.config/noctalia/config.toml:69:11: lockscreen_widgets.widgets: unknown setting
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.984 [INF] [config] 1 bar(s) defined
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.984 [INF] [config] bar order: default
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.984 [INF] [config] idle behaviors=3
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.984 [INF] [config] hooks kinds with commands=0
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.991 [INF] [polkit] registered Polkit authentication agent at /org/noctalia/PolkitAuthenticationAgent
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.992 [INF] [bar] reloading config
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.995 [INF] [dock] reloading config
+12月 23 13:42:44 cachyos-x8664 umbriel[974]: 13:42:44.997 [INF] [bar] reloading config
+12月 23 13:43:59 cachyos-x8664 umbriel[6096]: Errors from xkbcomp are not fatal to the X server

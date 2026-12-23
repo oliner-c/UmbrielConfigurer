@@ -1,41 +1,100 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Dynamic Umbriel/Noctalia Material 3 (m3-tonal-spot) Shell Tokens */
+:root {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Default: Noctalia Obsidian + Periwinkle */
+  --n-bg: #0c0e13;
+  --n-surface: #12151c;
+  --n-container: #181c25;
+  --n-highest: #202531;
+  --n-outline: rgba(218, 224, 238, 0.08);
+  --n-outline-strong: rgba(218, 224, 238, 0.14);
+  --n-on-surface: #e8eaf0;
+  --n-on-surface-muted: #98a0b2;
+  --n-primary: #9db4f5;
+  --n-primary-hover: #b4c7fa;
+  --n-on-primary: #0f1424;
+  --n-secondary: #bcc4dd;
+  --n-accent-soft: rgba(157, 180, 245, 0.14);
+  --n-backdrop-opacity: 0;
+}
+
+@theme inline {
+  --color-canvas: var(--n-bg);
+  --color-surface: var(--n-surface);
+  --color-container: var(--n-container);
+  --color-highest: var(--n-highest);
+  --color-outline: var(--n-outline);
+  --color-outline-strong: var(--n-outline-strong);
+  --color-on-surface: var(--n-on-surface);
+  --color-on-muted: var(--n-on-surface-muted);
+  --color-primary: var(--n-primary);
+  --color-primary-hover: var(--n-primary-hover);
+  --color-on-primary: var(--n-on-primary);
+  --color-secondary: var(--n-secondary);
+
+  /* Bind existing sky accent utilities to active Noctalia primary token */
+  --color-sky-300: var(--n-primary-hover);
+  --color-sky-400: var(--n-primary);
+  --color-sky-500: var(--n-primary);
+}
+
 @layer base {
-  :root {
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  html {
+    background-color: var(--n-bg);
+    color: var(--n-on-surface);
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #0b0f17;
-    color: #e2e8f0;
+    background-color: var(--n-bg);
+    color: var(--n-on-surface);
+    transition: background-color 260ms ease, color 260ms ease;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
   }
 
   code, pre, textarea.font-mono, input.font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  ::selection {
+    background-color: var(--n-accent-soft);
+    color: var(--n-on-surface);
+  }
 }
 
-/* Custom subtle scrollbars for IDE panes */
+/* Subtle matte Noctalia scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
-  border-radius: 4px;
+  background: color-mix(in srgb, var(--n-on-surface) 14%, transparent);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.35);
+  background: color-mix(in srgb, var(--n-on-surface) 24%, transparent);
 }
 
 .pb-safe {
   padding-bottom: max(0px, env(safe-area-inset-bottom));
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

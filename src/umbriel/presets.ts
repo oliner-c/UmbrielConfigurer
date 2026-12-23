@@ -230,6 +230,33 @@ export const UMBRIEL_COLOR_THEME_PRESETS: UmbrielColorThemePreset[] = [
       border: '#D1D1D6',
     },
   },
+  {
+    id: 'macos-forest',
+    name: 'MacOS Forest',
+    description: 'Туманный лес в шалфейных тонах: #141C16, #94AE9B, smooth углы 14px и обои Forest',
+    wallpaper: '/assets/aistudio/a_forest_of_trees_with_fog_246b407e.jpg',
+    colors: {
+      border: {
+        focused: '#94AE9BFF',
+        unfocused: '#2A362EFF',
+        outer: '#0F1511FF',
+      },
+      overview: {
+        background: '#101612CC',
+        accent: '#C4CEBFFF',
+      },
+      wallpaper: '/assets/aistudio/a_forest_of_trees_with_fog_246b407e.jpg',
+    },
+    appearancePatch: { cornerRadius: 14, borderWidth: 1, outerBorderWidth: 1, cornerShape: 'smooth', blurEnabled: true, shadowEnabled: true },
+    barColors: {
+      background: '#141C16',
+      statusline: '#DCE3DC',
+      focusedBg: '#94AE9B',
+      focusedText: '#0F1712',
+      urgentBg: '#CF8378',
+      border: '#2E3D33',
+    },
+  },
 ];
 
 function applyThemeToModel(
@@ -284,7 +311,7 @@ function applyThemeToModel(
   if (overrides?.menu) {
     next.general.menu = overrides.menu;
     next.keybinds = next.keybinds.map((b) =>
-      b.chord === 'Mod+D' || b.chord === 'Mod+Space'
+      b.chord === 'Mod' || b.chord === 'Mod+D' || b.chord === 'Mod+Space'
         ? b.action.startsWith('spawn ')
           ? { ...b, action: `spawn ${overrides.menu}` }
           : b
@@ -463,5 +490,30 @@ export const CONFIG_TEMPLATES: ConfigTemplate[] = [
         autostart: ['noctalia'],
       })
     ),
+  },
+  {
+    id: 'macos-forest',
+    name: 'MacOS Forest',
+    subtitle: 'Шалфейная сборка в стиле macOS с туманным лесом, Noctalia Shell, док с blur и smooth 14px',
+    themeId: 'macos-forest',
+    swatches: ['#141C16', '#2A362E', '#94AE9B', '#DCE3DC'],
+    config: (() => {
+      const m = applyThemeToModel(createDefaultUmbrielModel(), 'macos-forest', {
+        layoutMode: 'scrolling',
+        gap: 10,
+        font: 'Inter',
+        term: 'foot',
+        menu: 'noctalia msg panel-toggle launcher',
+        autostart: ['noctalia'],
+      });
+      m.appearance.blur.enabled = true;
+      m.appearance.blur.radius = 10;
+      m.appearance.blur.passes = 3;
+      m.appearance.blur.noise = 0.02;
+      m.appearance.shadow.enabled = true;
+      m.appearance.shadow.softness = 28;
+      m.appearance.shadow.offsetY = 8;
+      return serializeUmbrielConfig(m);
+    })(),
   },
 ];

@@ -130,7 +130,7 @@ export const GitPanel: React.FC<GitPanelProps> = ({
           <h2 className="text-base font-semibold text-slate-100">
             {tr(lang, 'Управление версиями Git (Umbriel + Noctalia)', 'Git Version Control (Umbriel + Noctalia)')}
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-on-muted mt-0.5">
             {tr(
               lang,
               'Фиксируйте изменения обеих конфигураций и откатывайтесь к любому коммиту в 1 клик.',
@@ -149,7 +149,7 @@ export const GitPanel: React.FC<GitPanelProps> = ({
             id="git-branch-select"
             value={repo.currentBranch}
             onChange={(e) => onSwitchBranch(e.target.value)}
-            className="px-2.5 py-1.5 text-xs font-mono bg-[#090D14] border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:border-sky-400"
+            className="px-2.5 py-1.5 text-xs font-mono bg-container border border-outline rounded-lg text-slate-100 focus:outline-none focus:border-sky-400"
           >
             {Object.keys(repo.branches).map((br) => (
               <option key={br} value={br}>
@@ -201,11 +201,11 @@ export const GitPanel: React.FC<GitPanelProps> = ({
                 if (commitError) setCommitError(null);
                 return detectCommitMessage(workingDiff, lang);
               }}
-              className="px-3 py-2 text-xs bg-[#090D14] border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:border-sky-400"
+              className="px-3 py-2 text-xs bg-container border border-outline rounded-lg text-slate-100 focus:outline-none focus:border-sky-400"
             />
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold bg-sky-400 hover:bg-sky-300 text-slate-950 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="px-4 py-2 text-xs font-semibold bg-sky-400 hover:bg-sky-300 text-on-primary rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               {tr(lang, 'Зафиксировать коммит', 'Commit Changes')}
             </button>
@@ -238,7 +238,7 @@ export const GitPanel: React.FC<GitPanelProps> = ({
                   ? detectBranchName(repo.branches, waybar)
                   : `exp/theme-${Object.keys(repo.branches).length + 1}`;
               }}
-              className="px-3 py-2 text-xs font-mono bg-[#090D14] border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:border-sky-400"
+              className="px-3 py-2 text-xs font-mono bg-container border border-outline rounded-lg text-slate-100 focus:outline-none focus:border-sky-400"
             />
             <button
               type="submit"
@@ -253,8 +253,8 @@ export const GitPanel: React.FC<GitPanelProps> = ({
       </div>
 
       {/* Diff Viewer */}
-      <div className="border border-slate-800/80 rounded-lg overflow-hidden bg-[#090D14]">
-        <div className="px-3 py-2 border-b border-slate-800/80 bg-[#0E131E] flex flex-wrap items-center justify-between gap-2">
+      <div className="border border-outline rounded-lg overflow-hidden bg-container">
+        <div className="px-3 py-2 border-b border-outline bg-surface flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1">
             {FILE_IDS.map((fId) => {
               const fDiff = inspectedDiff.files[fId];
@@ -267,7 +267,7 @@ export const GitPanel: React.FC<GitPanelProps> = ({
                   className={`px-2.5 py-1 text-xs font-mono rounded transition-colors ${
                     isSelected
                       ? 'bg-slate-800 text-sky-300'
-                      : 'text-slate-400 hover:text-slate-200'
+                      : 'text-on-muted hover:text-slate-200'
                   }`}
                 >
                   {fId}
@@ -294,7 +294,7 @@ export const GitPanel: React.FC<GitPanelProps> = ({
 
         <div className="max-h-56 overflow-y-auto font-mono text-xs leading-5">
           {!activeFileDiff.isDirty ? (
-            <div className="p-4 text-slate-400 text-center">
+            <div className="p-4 text-on-muted text-center">
               {tr(lang, `В файле ${activeDiffFile} изменений нет.`, `No changes in ${activeDiffFile}.`)}
             </div>
           ) : (
@@ -310,7 +310,7 @@ export const GitPanel: React.FC<GitPanelProps> = ({
                       : 'bg-rose-500/10 text-rose-300'
                   }`}
                 >
-                  <span className="w-8 text-right text-slate-500 tabular-nums shrink-0">
+                  <span className="w-8 text-right text-on-muted/75 tabular-nums shrink-0">
                     {line.lineNumberNew ?? line.lineNumberOld ?? ''}
                   </span>
                   <span className="w-3 shrink-0 font-semibold">
@@ -332,7 +332,7 @@ export const GitPanel: React.FC<GitPanelProps> = ({
             `Commit History on ${repo.currentBranch} (${history.length})`
           )}
         </h3>
-        <div className="border border-slate-800/80 rounded-lg divide-y divide-slate-800/80 bg-[#090D14]">
+        <div className="border border-outline rounded-lg divide-y divide-slate-800/80 bg-container">
           {history.map((commit: GitCommit) => {
             const isHead = commit.hash === headHash;
             const isInspected = commit.hash === inspectCommitHash;
@@ -351,7 +351,7 @@ export const GitPanel: React.FC<GitPanelProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-400 font-mono tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <div className="text-[11px] text-on-muted font-mono tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span>{commit.hash.slice(0, 7)}</span>
                     <span aria-hidden="true">·</span>
                     <span>{formatTime(commit.timestamp)}</span>
@@ -369,7 +369,7 @@ export const GitPanel: React.FC<GitPanelProps> = ({
                     className={`px-2.5 py-1.5 text-xs rounded-md border transition-colors ${
                       isInspected
                         ? 'border-sky-400/60 bg-sky-500/15 text-sky-300'
-                        : 'border-slate-700 text-slate-300 hover:text-slate-100'
+                        : 'border-outline-strong text-slate-300 hover:text-slate-100'
                     }`}
                   >
                     {isInspected ? tr(lang, 'Скрыть diff', 'Hide diff') : 'Diff'}
